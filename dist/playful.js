@@ -21,7 +21,7 @@ const thinkingQuestions = {
 function diagnoseAttempt() {
   const a=state.answer, result=(text,focus='')=>({text,focus});
   const game=Coding.get(m.type);
-  if(game)return result(game.clue(m,state),'#game [data-drop-kind][aria-pressed="true"]');
+  if(game)return result(game.clue(m,state),game.hintTarget?.(m,state)??'#game [data-drop-kind][aria-pressed="true"]');
   switch(m.type){
     case 'sort': {const i=a.findIndex((v,i)=>v!==m.answers[i]);return result(i<0?'Semua kartu sudah punya rumah yang cocok.':a[i]<0?'Masih ada kartu yang belum punya rumah.':`Kartu nomor ${i+1} belum cocok dengan rumahnya.`,i<0?'':`[data-action="select"][data-value="${i}"]`);}
     case 'pattern': {const i=a.findIndex((v,i)=>!v||E.cardKey(v)!==E.cardKey(m.sequence[m.blanks[i]]));return result(i<0?'Kereta sudah mengikuti pola.':!a[i]?'Ada gerbong yang masih kosong.':`Coba lihat gerbong nomor ${m.blanks[i]+1} lagi.`,i<0?'':`[data-action="select"][data-value="${i}"]`);}

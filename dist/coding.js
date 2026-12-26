@@ -3,7 +3,8 @@
 // Keep the saved ID of every mission stable, independently of the order of the menu.
 const Coding = (() => {
   const games = [
-    [1385, DanceGame], [1435, CafeGame], [1485, RocketGame], [1535, PotionGame]
+    [1385, DanceGame], [1435, CafeGame], [1485, RocketGame], [1535, PotionGame],
+    [1585, PicnicGame]
   ];
   const perGame = 50;
   const total = games.at(-1)[0] + perGame;

@@ -2,6 +2,7 @@
 const TOTAL_MISSIONS = Coding.total;
 const library = [
   // Game, category, sky, distant hills, foreground
+  ['picnic','code','#adeaff','#97ddac','#68c99c'],
   ['dance','code','#e1d5ff','#c2afff','#a98af4'],
   ['cafe','code','#ffebb5','#ffd499','#f5a576'],
   ['rocket','code','#494393','#7874d0','#6257be'],

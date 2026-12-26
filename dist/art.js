@@ -107,6 +107,7 @@ const Art = (() => {
     const place=(drawing,x,y,w,h)=>drawing.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
     const glints='<path fill="#ffe068" stroke="#ea993b" stroke-width="1.6" d="M31 21q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12m111 49q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>';
     switch(type){
+      case 'picnic': return PicnicArt.toy();
       case 'dance': return place(DanceGame.mascot,32,0,116,116)+
         '<path d="M33 65V45l14-4v16M135 45V27l9 4" stroke="#7645b5" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><g fill="#7645b5"><ellipse cx="29" cy="65" rx="6" ry="5"/><ellipse cx="43" cy="57" rx="6" ry="5"/><ellipse cx="131" cy="45" rx="6" ry="5"/></g>';
       case 'cafe': return glints+place(CafeGame.chef,29,1,113,113)+
