@@ -1,6 +1,6 @@
 # Kode Kecil — 1.585 Petualangan Logika
 
-Permainan logika berbahasa Indonesia untuk anak usia 6 tahun ke atas bersama pendamping. Pilih satu dari **20 permainan** dan mulai dari level pertama. Setiap kemenangan membuka level berikutnya di permainan yang sama. Bimo bisa diajak tos, kartu bisa diseret atau diketuk, dan setiap misi punya petunjuk suara serta visual.
+Permainan logika berbahasa Indonesia untuk anak usia 6 tahun ke atas bersama pendamping. Masukkan nama panggilan, pilih teman hewan, lalu pilih satu dari **20 permainan** dan mulai dari level pertama. Setiap kemenangan membuka level berikutnya di permainan yang sama. Bimo bisa diajak tos, kartu bisa diseret atau diketuk, dan setiap misi punya petunjuk suara serta visual.
 
 ## Langsung main
 
@@ -53,11 +53,15 @@ Buka menu **Pendamping** untuk mengunduh panduan semua misi atau melihat saran k
 
 ## Progres dan aksesibilitas
 
-Progres game baru memakai kunci `kode-kecil-v3` di localStorage. Menu orang tua dapat mengekspor cadangan JSON dan mengimpor dengan **menggabungkan**, bukan menghapus, progres yang sudah ada. Tidak meminta nama atau data anak, dan tidak mengirim progres ke server. Saat penyimpanan browser diblokir, unduh cadangan sebelum menutup.
+Setiap pemain punya nama panggilan, avatar, bintang, level terbuka, permainan terakhir, dan favorit sendiri. Ketuk **nama di sebelah bintang** untuk berpindah atau menambah pemain. Jika hanya ada satu pemain, aplikasi langsung memuat profil itu. Jika ada beberapa pemain, pilih nama saat aplikasi dibuka. Perbedaan huruf besar dan spasi berlebih dianggap sama. Pakai nama panggilan unik jika dua anak bernama sama.
+
+Progres tersimpan di `localStorage` pada browser ini dengan kunci `kode-kecil-pemain-v1`. Tidak perlu akun, server, atau Supabase. Profil lokal bisa dipilih siapa pun di browser yang sama. Saat pertama kali membuat profil, nama pertama mendapat progres dan favorit lama dari `kode-kecil-v3` dan `kode-kecil-favorites`. Pemain baru berikutnya mulai dari nol.
+
+Buka **Pendamping → Cadangkan progres** untuk menyimpan berkas JSON pemain yang sedang aktif. Untuk pindah perangkat, buat atau pilih nama yang sama lalu pilih **Impor progres**. Bintang dan favorit digabungkan tanpa menghitung ulang misi yang sama. Cadangan versi 3 belum memuat nama, jadi pilih pemain yang benar sebelum mengimpor. Jika penyimpanan browser diblokir, unduh cadangan sebelum menutup permainan. Menghapus data situs juga menghapus profil lokal.
 
 Tombol besar, petunjuk singkat, tanda bentuk pada warna, dan dukungan pengurangan gerakan. Suara petunjuk menggunakan Web Speech API jika tersedia; irama memakai Web Audio. Seluruh game baru dapat berjalan offline tanpa suara dan tanpa font/aset eksternal. Ilustrasi permainan, ikon petunjuk, dan latar memakai SVG lokal. Font Fredoka disertakan bersama lisensi SIL Open Font License di `dist/fredoka-license.txt`.
 
-40 misi lama dan progresnya tetap tersedia melalui `classic/index.html` dari menu orang tua. File satu-berkas yang dipindahkan sendiri tetap menjalankan 1.585 misi, tetapi tautan versi lama memerlukan folder `classic` dari ZIP.
+Buka 40 misi lama lewat menu Pendamping agar progres klasik mengikuti pemain yang dipilih. Bintang klasik dihitung terpisah dari 1.585 misi utama dan memiliki cadangan sendiri. Membuka `classic/index.html` langsung memakai progres klasik awal milik pemain pertama. File satu-berkas yang dipindahkan sendiri tetap menjalankan 1.585 misi, tetapi tautan versi lama memerlukan folder `classic` dari ZIP.
 
 ## Struktur sumber dan pemeriksaan
 
@@ -65,7 +69,8 @@ Tombol besar, petunjuk singkat, tanda bentuk pada warna, dan dukungan penguranga
 - `dist/flow.js`, `dist/lights.js` dan `dist/advanced.js` menambahkan 240 misi berikutnya.
 - `dist/coding.js` menghubungkan 200 misi di `dance.js`, `cafe.js`, `rocket.js` dan `potion.js` dengan jalur level dan pemutar animasi.
 - `dist/art.js` dan `dist/pictures.js` menyediakan maskot, ikon, 80 objek tema, dan ilustrasi aktivitas dari modul SVG lokal.
-- `dist/journey.js` mengatur kategori Logika, Koding, Kreasi dan Favorit. Favorit tersimpan di browser dengan kunci `kode-kecil-favorites`.
+- `dist/journey.js` mengatur kategori Logika, Koding, Kreasi dan Favorit.
+- `dist/players.js` dan `dist/players.css` mengatur pilihan profil, avatar, penyimpanan per pemain, dan cadangan. `node test-players.cjs` menguji perpindahan pemain, dua tab, migrasi, impor, dan kegagalan penyimpanan.
 - `dist/app.js`, `dist/interactions.js` dan `dist/playful.js` mengatur permainan, bantuan, suara dan progres.
 - `dist/index.html` menentukan urutan modul untuk versi web dan versi satu berkas.
 
@@ -130,7 +135,7 @@ Level dibuka berurutan setelah berhasil; tombol lanjut tetap berada di jenis yan
 
 ## UI ringkas
 
-Bilah atas menampilkan Bimo, total bintang, tombol suara, dan menu pendamping. Soal menonjolkan gambar dan instruksi satu baris, dengan cara main serta panduan pendamping dilipat. Sebab Akibat menampilkan satu pertanyaan sekaligus dan langsung memeriksa pilihan; jawaban keliru tetap mempertahankan pertanyaan. Animasi mengambang, pantulan tombol, dan perayaan mengikuti prefers-reduced-motion.
+Bilah atas menampilkan Bimo, nama dan avatar pemain, total bintangnya, tombol suara, dan menu pendamping. Soal menonjolkan gambar dan instruksi satu baris, dengan cara main serta panduan pendamping dilipat. Sebab Akibat menampilkan satu pertanyaan sekaligus dan langsung memeriksa pilihan; jawaban keliru tetap mempertahankan pertanyaan. Animasi mengambang, pantulan tombol, dan perayaan mengikuti prefers-reduced-motion.
 
 ## Variasi tantangan dan UI seluruh permainan
 

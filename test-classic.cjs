@@ -15,6 +15,12 @@ assert.match(elements.get('#board').innerHTML,/art-flag/);
 await vm.runInContext('run()',ctx);checkArt('#dialog');assert.equal(vm.runInContext(`done.includes(${i})`,ctx),true,`Lesson ${i+1} unsolved`);
 }
 assert.equal(JSON.parse(saved.get('kode-kecil-v1')).length,40);
+const second=vm.createContext({document,window:{scrollTo(){},location:{hash:'#pemain-2'}},localStorage:ctx.localStorage,structuredClone,console,setTimeout:f=>{f();},Blob,URL});
+for(const [,file] of fs.readFileSync('dist/classic/index.html','utf8').matchAll(/<script src="([^"]+)">/g))vm.runInContext(fs.readFileSync('dist/classic/'+file,'utf8'),second);
+assert.equal(vm.runInContext('done.length',second),0);
+await vm.runInContext('openLesson(0);program=[...lesson.path].map(type=>({type}));run()',second);
+assert.deepEqual(JSON.parse(saved.get('kode-kecil-v1-pemain-2')),[0]);
+assert.equal(JSON.parse(saved.get('kode-kecil-v1')).length,40);
 vm.runInContext("openLesson(0); program=[{type:'L'}]",ctx);await vm.runInContext('run()',ctx);assert.match(elements.get('#status').textContent,/di luar jalan/);
 vm.runInContext("openLesson(25); program=[{type:'R'},{type:'R'}]",ctx);await vm.runInContext('run()',ctx);assert.match(elements.get('#status').textContent,/tertinggal/);
 vm.runInContext("openLesson(20); program=[{type:'R'},{type:'R'},{type:'R'}]",ctx);await vm.runInContext('run()',ctx);assert.match(elements.get('#status').textContent,/kotak Ulang/);

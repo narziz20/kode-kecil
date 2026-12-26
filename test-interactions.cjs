@@ -7,6 +7,7 @@ const ctx=vm.createContext({document,window:{addEventListener(){},scrollTo(){}},
 for(const [,file] of fs.readFileSync('dist/index.html','utf8').matchAll(/<script src="([^"]+)">/g))vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx),open=id=>run(`dialog.close();openMission(${id})`);
 const drop=(kind,value,type,index)=>run(`applyDrop(${JSON.stringify(kind)},${JSON.stringify(String(value))},{dataset:{dropKind:${JSON.stringify(type)},value:${JSON.stringify(String(index))}${type==='program'&&index!==undefined?',index:'+JSON.stringify(String(index)):''}}})`);
+run("Players.enter('Bima')");
 // Check the rendered screens, including controls that are empty before the first move.
 // Emoji keys in mission data are fine, but the child should see only local artwork.
 function checkScreen(id) {

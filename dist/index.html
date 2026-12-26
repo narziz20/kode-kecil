@@ -15,20 +15,27 @@
   <link rel="stylesheet" href="cafe.css">
   <link rel="stylesheet" href="rocket.css">
   <link rel="stylesheet" href="potion.css">
+  <link rel="stylesheet" href="players.css">
 </head>
 <body>
   <header class="play-bar">
     <div class="play-bar-inner">
       <a href="#" id="brand" aria-label="Kode Kecil, menu utama"></a>
       <nav aria-label="Navigasi utama">
-        <span class="play-stars"><span id="scoreStar" aria-hidden="true"></span><b id="starCount">0</b><span class="visually-hidden"> bintang</span></span>
+        <button id="playerBtn" data-action="playerList" aria-haspopup="dialog" aria-controls="players" aria-label="Ganti pemain">
+          <span id="playerFace"></span><b id="playerName" dir="auto"></b>
+          <span class="play-stars"><span id="scoreStar" aria-hidden="true"></span><b id="starCount">0</b></span>
+          <span id="playerChevron" aria-hidden="true"></span>
+        </button>
         <button id="mapBtn" aria-label="Menu utama" title="Menu utama"></button>
         <button id="soundBtn" aria-label="Aktifkan suara" aria-pressed="false"></button>
         <button id="parentsBtn" aria-label="Panduan orang tua"></button>
       </nav>
     </div>
   </header>
+  <p id="storageWarning" role="status" hidden>Progres hanya tersimpan sementara. Unduh cadangan di menu Pendamping sebelum menutup permainan.</p>
   <main id="app"></main>
+  <dialog id="players" aria-labelledby="playerTitle"></dialog>
   <dialog id="dialog" aria-label="Informasi petualangan"></dialog>
   <script src="engine.js"></script>
   <script src="lessons.js"></script>
@@ -56,6 +63,7 @@
   <script src="voice.js"></script>
   <script src="world-themes.js"></script>
   <script src="motion.js"></script>
+  <script src="players.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,160 @@
+/* Keep the name, mascot and score together on the shared play bar. */
+.play-bar nav #playerBtn{
+  min-width:0;padding:4px 10px 4px 5px;gap:8px;
+  border:2px solid #e5dfff;background:white;box-shadow:0 3px #e3dafa;
+  font:700 18px/1 var(--round);color:#4b3992;border-radius:23px
+}
+#playerFace,.player-face,#playerChevron{display:grid;place-items:center;flex:none}
+.player-face{aspect-ratio:1;width:100%;background:var(--face);border-radius:50%}
+.player-face .object-art{display:block;width:87%;height:auto;overflow:visible;pointer-events:none}
+#playerFace{width:34px}
+#playerName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em}
+#playerBtn .play-stars{
+  height:32px;min-width:0;padding:0 9px 0 5px;gap:4px;flex:none;
+  border-radius:17px;font:700 18px/1 var(--round);box-shadow:none
+}
+#playerBtn .play-stars .toy-star{width:24px;height:24px}
+#playerChevron .toy-icon{width:16px;height:16px}
+.play-bar nav #playerBtn:hover{background:#faf8ff;border-color:#b9a8ff}
+.play-bar nav #playerBtn:active{box-shadow:none}
+.park-intro{min-width:0;max-width:60%}
+@media(min-width:561px) and (max-width:670px){.play-bar #brand span{max-width:59px;line-height:.95}}
+.park-intro bdi{overflow-wrap:anywhere}
+#storageWarning{margin:10px auto 0;text-align:center;padding:10px 4%;color:#764116;background:#fff0c4;font:650 14px/1.4 system-ui}
+#players{
+  position:fixed;inset:0;margin:auto;max-width:520px;width:calc(100% - 28px);
+  max-height:calc(100dvh - 42px);padding:0 28px 26px;overflow-x:hidden;
+  background:#fff;border:none;border-radius:32px;color:var(--plum);
+  box-shadow:0 8px 0 #d6ceff,0 26px 78px #28196450;overscroll-behavior:contain
+}
+#players[open]{animation:player-in .34s cubic-bezier(.2,.95,.4,1.2) both}
+#players::backdrop{background:#2c1e6159;backdrop-filter:blur(5px)}
+html:has(#players[open]){overflow:hidden}
+#players :is(h2,p,legend){margin:0;padding:0}
+#players :is(button,input):focus-visible,#playerBtn:focus-visible{outline:4px solid #5d48de;outline-offset:3px}
+#players #playerTitle:focus{outline:0}
+#players .player-close{
+  position:absolute;top:12px;right:12px;display:grid;place-items:center;padding:0;z-index:1;
+  border-radius:50%;color:#514194;background:white;font:700 27px/1 var(--round);width:40px;height:40px;
+  box-shadow:0 3px #b7b9ee
+}
+.player-welcome{
+  display:flex;align-items:center;gap:20px;margin:0 -28px 23px;padding:21px 38px 15px 24px;
+  background:radial-gradient(ellipse at 90% 158%,#c9bafb 0 38%,transparent 38.5%),
+    radial-gradient(ellipse at 28% 160%,#b5ede0 0 44%,transparent 44.5%),
+    linear-gradient(117deg,#d0f4ff,#eae0ff);text-align:left
+}
+#players .player-welcome h2{font:700 clamp(26px,5.8vw,35px)/1.05 var(--round);color:#472f99;letter-spacing:-.5px}
+#players .player-welcome p{font:650 clamp(14px,3vw,16px)/1.35 system-ui;margin-top:7px;color:#53477d}
+.player-bimo{width:25%;position:relative;flex:none}
+.player-bimo .toy-bimo{animation:player-float 3s ease-in-out infinite}
+.player-bimo .toy-star{
+  width:37%;height:auto;position:absolute;left:-6%;bottom:7%;transform:rotate(-13deg);
+  filter:drop-shadow(0 3px 2px #2b226530)
+}
+#nickname{
+  width:100%;border:3px solid #ded6ff;background:#f9f8ff;border-radius:18px;
+  font:700 23px/1.2 var(--round);text-align:center;padding:15px 10px;color:#37296d;
+  box-shadow:inset 0 3px #7769bd0a
+}
+#nickname::placeholder{color:#7a709c}
+#nickname[aria-invalid=true]{border-color:#e88069}
+#players #nameHint{margin-top:8px;color:#54458c;font:650 14px/1.4 system-ui;text-align:center}
+#players #nameHint:empty{display:none}
+#players #nickname[aria-invalid=true]+#nameHint{color:#a03836}
+.player-avatars{border:0;margin:20px 0 0;padding:0;min-width:0}
+#players .player-avatars legend{font:700 20px/1.2 var(--round);text-align:center;margin:auto auto 12px}
+.player-avatars>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.player-avatars button{
+  position:relative;padding:3px;background:white;border-radius:50%;border:3px solid transparent;
+  transition:transform .18s,border-color .18s;min-width:0
+}
+.player-avatars button[aria-pressed=true]{border-color:var(--violet);transform:translateY(-3px)}
+.player-avatars button[aria-pressed=true] .object-art{animation:player-hop .38s ease-out}
+.player-avatars button .toy-icon{
+  display:none;position:absolute;right:-2px;bottom:-2px;color:white;
+  width:22px;height:22px;background:var(--violet);border-radius:50%;padding:2px
+}
+.player-avatars button[aria-pressed=true] .toy-icon{display:block}
+#players .player-legacy{
+  display:flex;justify-content:center;align-items:center;gap:9px;margin-top:15px;
+  padding:10px 14px;color:#88511b;background:#fff4ca;border-radius:17px;
+  font:650 15px/1.4 system-ui
+}
+.player-legacy .toy-star{width:27px;height:27px}
+#players .player-start{margin:21px auto 5px;width:100%;font-size:22px;min-height:54px}
+.player-start span{font:700 26px/1 system-ui}
+.player-back{display:flex;gap:6px;margin:14px auto -8px;align-items:center;background:none;color:#6249bf;font:700 17px/1.2 var(--round);padding:10px}
+.player-list{display:grid;gap:10px;max-height:min(45dvh,365px);padding:6px;margin:-6px;overflow-y:auto}
+.player-row{
+  display:flex;align-items:center;gap:13px;padding:8px 15px 8px 10px;
+  text-align:left;min-width:0;width:100%;background:#faf9ff;
+  color:#413673;border:2px solid #e9e6fb;box-shadow:0 3px #e7e3f7;border-radius:21px;
+  font:700 21px/1.1 var(--round)
+}
+.player-row[aria-current=true]{background:#f4efff;border-color:#b6a3ff;box-shadow:0 3px #cbbcff}
+.player-row .player-face{width:52px}
+.player-row>b{overflow-wrap:anywhere;min-width:0}
+.player-row>.toy-icon{color:#7464ae;width:18px;height:18px}
+.player-score{
+  display:flex;align-items:center;gap:5px;color:#925311;background:#fff0ba;border-radius:22px;
+  font-size:18px;padding:6px 10px 6px 6px;margin-left:auto;flex:none
+}
+.player-score .toy-star{width:24px;height:24px}
+@media(hover:hover){
+  .player-row:hover{border-color:#a48bed;transform:translateY(-2px)}
+  .player-avatars button:hover{transform:translateY(-4px) rotate(6deg)}
+}
+@keyframes player-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes player-hop{45%{transform:translateY(-14%) rotate(9deg) scale(1.05)}}
+@keyframes player-float{50%{transform:translateY(-5px) rotate(-4deg)}}
+@media(max-width:900px){
+  #playerName{max-width:6em}
+}
+@media(max-width:760px){
+  .play-bar nav #playerBtn{height:41px;gap:5px;font-size:16px;padding:3px 6px 3px 4px}
+  #playerFace{width:29px}
+  #playerBtn .play-stars{gap:2px;font-size:16px;height:28px;padding:0 6px 0 3px}
+  #playerBtn .play-stars .toy-star{width:20px;height:20px}
+  #playerName{max-width:clamp(60px,14vw,96px)}
+}
+@media(max-width:560px){
+  .play-bar #brand span{display:none}
+  .play-bar #brand .toy-bimo{width:43px}
+  .play-bar-inner{gap:6px}
+  .play-bar nav{flex:1;justify-content:flex-end;min-width:0}
+  .play-bar nav #playerBtn{max-width:100%}
+  .play-bar nav button:not(#playerBtn){flex:none}
+  #playerName{max-width:24vw}
+  #players{padding:0 18px 20px;border-radius:26px}
+  .player-welcome{margin:0 -18px 18px;gap:12px;padding:24px 37px 15px 16px}
+  .player-welcome .player-bimo{width:27%}
+  #players .player-welcome h2{font-size:clamp(23px,6.8vw,30px)}
+  #players .player-close{top:8px;right:8px;width:34px;height:34px}
+  .player-avatars>div{gap:3px}
+  .player-avatars button{padding:2px}
+  .player-avatars button .toy-icon{width:19px;height:19px}
+  .player-row{gap:8px;font-size:18px;padding:7px 9px}
+  .player-row .player-face{width:43px}
+  .player-score{font-size:16px}
+  #nickname{padding:13px 8px;font-size:21px}
+  .park-intro{max-width:62%}
+}
+@media(max-width:390px){
+  #playerChevron{display:none}
+  .play-bar nav #playerBtn{gap:4px;padding-right:3px}
+  .play-bar #brand .toy-bimo{width:36px}
+  .player-avatars>div{grid-template-columns:repeat(3,58px);justify-content:center;gap:6px 18px}
+  .player-row>.toy-icon{display:none}
+}
+@media(max-width:350px){
+  .play-bar nav{gap:4px}
+  .play-bar nav button:not(#playerBtn){padding:0 5px}
+  #playerFace{width:24px}
+  #playerBtn .play-stars{font-size:14px}
+  #playerBtn .play-stars .toy-star{width:17px;height:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  #players[open],#players *,#playerBtn *{animation:none!important;transition:none!important}
+}
+@media print{#players{display:none!important}}

@@ -28,12 +28,7 @@ const groups = [
   ['create','paint','Kreasi'],['saved','heart','Favorit']
 ];
 let libraryGroup='all';
-const favoritesKey='kode-kecil-favorites';
 const favorites = new Set();
-try {
-  const ids=JSON.parse(localStorage.getItem(favoritesKey)||'[]');
-  if(Array.isArray(ids)) for(const [type] of library) if(ids.includes(type)) favorites.add(type);
-} catch { /* Favorites still work in memory when storage is unavailable. */ }
 
 function pathIds(type) {
   if(Coding.get(type))return Coding.ids(type);
@@ -98,10 +93,12 @@ function shortGoal(type) {return playGuides[type][0];}
 function syncShell(){
   const count=$('#starCount');
   if(count) count.textContent=progress.done.length;
+  Players.sync();
 }
 function setupShell(){
   $('#brand').innerHTML=Art.bimo()+'<span>Kode <em>Kecil</em></span>';
   $('#scoreStar').innerHTML=Art.star();
+  $('#playerChevron').innerHTML=Art.icon('down');
   $('#mapBtn').innerHTML=Art.icon('home');
   $('#parentsBtn').innerHTML=Art.icon('adult')+'<span>Pendamping</span>';
   updateSound();
@@ -132,7 +129,7 @@ function gameMenu(){
   const canResume=played&&pathIds(lastGame).some(id=>!progress.done.includes(id));
   app.innerHTML=`<section class="play-library">
     <div class="park-banner">${Art.panorama()}
-      <div class="park-intro"><h1>Yuk, main bareng!</h1>
+      <div class="park-intro"><h1>${Players.name?`Hai, <bdi>${escapeHTML(Players.name)}</bdi>!`:'Yuk, main bareng!'}</h1>
         <p>${canResume?E.types.find(t=>t.id===lastGame).name+' · Level '+(pathIds(lastGame).indexOf(next())+1):'Pilih permainan dan kumpulkan bintang!'}</p>
         <button class="toy-primary" data-action="${canResume?'resume':'random'}">${Art.icon(canResume?'play':'dice')}${canResume?'Lanjut main':'Main acak'}</button>
       </div>
@@ -161,7 +158,7 @@ function libraryAction(a,v){
     $('#toyShelf').innerHTML=gameCards();
   }else if(a==='favorite'){
     if(favorites.has(v))favorites.delete(v);else favorites.add(v);
-    try{localStorage.setItem(favoritesKey,JSON.stringify([...favorites]));}catch{}
+    save();
     if(libraryGroup==='saved')$('#toyShelf').innerHTML=gameCards();
     else document.querySelector(`[data-action="favorite"][data-value="${v}"]`).setAttribute('aria-pressed',String(favorites.has(v)));
     if(favorites.has(v))GameSFX.play('star');
