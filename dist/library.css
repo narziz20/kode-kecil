@@ -1,0 +1,462 @@
+@font-face{font-family:Fredoka;src:url('fredoka-bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+:root{--plum:#312958;--violet:#6948db;--round:Fredoka,ui-rounded,system-ui,sans-serif;--page-width:1180px}
+body:not([data-world]){background:#f8f7ff!important}
+body[data-world]{background:var(--paper)!important}
+body[data-world]:not(:has(.game-flow,.game-lights,.game-pixel,.game-packing,.game-factory,.game-route))::before{
+  display:block!important;background-size:100% 100%,cover;background-position:center,center bottom;
+  opacity:.21;height:min(45vh,390px);top:auto;bottom:0;
+}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.toy-icon,.toy-bimo,.toy-drawing,.toy-star{display:block;width:100%;height:auto;pointer-events:none;overflow:visible}
+.toy-icon,.toy-star{width:1.2em;height:1.2em;flex:none}
+.toy-eyes{transform-box:fill-box;transform-origin:center;animation:toy-blink 5s infinite}
+@keyframes toy-blink{0%,37%,41%,100%{transform:scaleY(1)}39%{transform:scaleY(.06)}}
+body>header.play-bar{display:block;position:relative;z-index:3;max-width:none;margin:0;padding:0 5%;height:auto;border:0;background:white;box-shadow:0 2px 0 #3829830a}
+.play-bar-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:var(--page-width);margin:auto;padding:15px 0}
+.play-bar #brand{display:flex;align-items:center;gap:11px;color:var(--violet);font:700 32px/1 var(--round);text-decoration:none;letter-spacing:-.9px}
+#brand .toy-bimo{width:59px;transform:rotate(-8deg);transition:transform .25s}
+#brand em{font-style:normal;color:#ee5a7e}
+#brand:hover .toy-bimo{transform:rotate(8deg) scale(1.08)}
+.play-bar nav{gap:12px;align-items:center}
+.play-bar nav button,.play-stars{height:46px;min-width:46px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#554884;border-radius:16px;background:#f3f1ff;border:0;padding:0 12px;box-shadow:0 3px 0 #ded9f4;gap:8px}
+.play-bar nav button:hover{background:#e7e2ff;transform:translateY(-2px)}
+.play-bar nav button:active{transform:translateY(2px);box-shadow:none}
+.play-bar nav #parentsBtn{padding:0 17px;font-size:15px;font-weight:750}
+.play-bar #parentsBtn .toy-icon{width:22px;height:22px}
+.play-bar nav #soundBtn[aria-pressed=true]{color:#186653;background:#dbf6eb;box-shadow:0 3px 0 #9fddc7}
+.play-stars{padding:0 18px 0 12px;background:#fff6cd;color:#945317;box-shadow:0 3px 0 #ffe293;gap:7px;font:700 21px var(--round)}
+.play-stars .toy-star{width:29px;height:29px}
+body:has(.park-banner) #mapBtn{display:none}
+body>main#app{margin:0 auto;max-width:calc(var(--page-width) + 10%);padding:26px 5% 60px;min-height:calc(100dvh - 77px)}
+.play-library{color:var(--plum)}
+.play-library :is(h1,h2,h3),.toy-caption strong,.stage-tile b,.stage-group summary,.simple-game-header h1,.celebrate h2,.retry-popup h2{
+  color:inherit;font:700 30px/1.15 var(--round);letter-spacing:-.45px;margin:0
+}
+.park-banner{isolation:isolate;position:relative;display:flex;align-items:center;border-radius:34px;background:linear-gradient(105deg,#e6ddff 10%,#d6d8ff 52%,#aeebff);min-height:clamp(208px,18.4vw,240px);overflow:hidden}
+.park-sky{position:absolute;inset:0;z-index:-1}
+.park-land{position:absolute;bottom:0;right:0;width:100%;height:auto}
+.park-intro{padding:27px 5% 32px}
+.park-intro h1{color:#402896;font-size:clamp(36px,4.2vw,57px);line-height:1.07;letter-spacing:-1.1px}
+.park-intro p,.stage-hero p{margin:9px 0 23px;color:#51457b;font-size:clamp(16px,1.45vw,19px);line-height:1.45;font-weight:650}
+.toy-primary{display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:50px;color:white;font:700 19px/1 var(--round);border-radius:18px;padding:13px 24px;background:#6b48de;box-shadow:0 5px 0 #4a2eb0,0 9px 17px #6140d335;transition:transform .18s}
+.toy-primary:hover:not(:disabled){background:#7857ec;transform:translateY(-2px)}
+.toy-primary:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #4a2eb0}
+.park-mascots{position:absolute;right:13.5%;top:0;height:100%;aspect-ratio:1}
+.park-bimo{position:absolute;inset:2% 3% 4% 3%;padding:0;background:transparent;border:0;transform:rotate(8deg);animation:bimo-float 3.5s ease-in-out infinite}
+.park-bimo .toy-bimo{filter:drop-shadow(0 7px 0 #4945901c)}
+.bimo-wave{transform-origin:150px 145px;animation:bimo-hi 6s ease-in-out infinite}
+.park-bimo:is(:hover,:focus-visible) .bimo-wave,.park-bimo.waving .bimo-wave{animation:bimo-hi 1.6s infinite}
+.park-bimo.waving .bimo-head{animation:bimo-nod .55s ease-out;transform-origin:100px 110px}
+.park-speech{position:absolute;top:13%;left:91%;background:white;box-shadow:0 5px 0 #7f6ddb57;padding:9px 15px;border-radius:20px 20px 20px 4px;white-space:nowrap;font:700 20px var(--round);opacity:0;pointer-events:none}
+.waving+.park-speech{animation:toy-cheer 2s both}
+.park-star{position:absolute;left:-23%;top:43%;transform:rotate(-12deg);animation:star-hop 4s ease-in-out infinite}
+.park-star .toy-star{width:clamp(48px,5.6vw,78px);height:auto}
+.park-plane{animation:plane-glide 5s ease-in-out infinite}
+@keyframes plane-glide{50%{transform:translate(16px,-8px)}}
+@keyframes star-hop{50%{transform:translateY(10px) rotate(3deg)}}
+@keyframes bimo-hi{0%,22%,100%{transform:rotate(0)}6%,16%{transform:rotate(-16deg)}11%{transform:rotate(9deg)}}
+@keyframes bimo-float{50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes bimo-nod{45%{transform:translateY(9px) rotate(-10deg)}}
+@keyframes toy-cheer{0%,100%{opacity:0;transform:scale(.7)}15%,80%{opacity:1;transform:scale(1)}}
+.shelf-bar,.stage-title{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:30px 0 22px}
+.shelf-tabs{display:flex;gap:10px;align-items:center}
+.shelf-tabs button,.library-back{display:flex;align-items:center;gap:8px;color:#635b87;background:white;border:2px solid #e9e6f6;border-radius:17px;font:700 16px/1 var(--round);padding:11px 16px;min-height:44px}
+.shelf-tabs button[aria-pressed=true]{background:#6949dc;border-color:#6949dc;color:white;box-shadow:0 3px 0 #5130b7}
+.shelf-tabs button:not([aria-pressed=true]):hover,.library-back:hover{background:#ede9ff;color:#6747d6}
+.toy-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}
+.toy-card{min-width:0;position:relative;border-radius:26px;background:white;box-shadow:0 5px 0 #e0ddef,0 9px 18px #31217f0a;transition:box-shadow .18s,transform .2s cubic-bezier(.25,.7,.28,1.5);animation:toy-in .3s ease-out}
+.toy-open{display:block;padding:6px;width:100%;height:100%;text-align:left;background:transparent;border-radius:inherit}
+.toy-scene{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;border-radius:21px;background:var(--sky);aspect-ratio:1.89}
+.toy-hills{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.toy-scene .toy-drawing{position:absolute;width:69%;height:85%;bottom:5%}
+.toy-body{transform-box:fill-box;transform-origin:center bottom}
+.toy-caption{position:relative;display:flex;padding:13px 50px 12px 12px;flex-direction:column;gap:6px}
+.toy-caption strong{font-size:clamp(18px,1.62vw,22px);letter-spacing:-.28px}
+.toy-score,.stage-title>span{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1;font-weight:750;color:#71688c}
+.toy-score .toy-star{width:20px;height:20px}
+.toy-play,.toy-heart{position:absolute;display:grid;place-items:center;border-radius:50%}
+.toy-play{right:10px;top:50%;transform:translateY(-55%);width:38px;height:38px;background:#7354e7;color:white;box-shadow:0 4px 0 #5437bd}
+.toy-play .toy-icon{width:17px;height:17px}
+.toy-card .toy-heart{top:16px;right:16px;background:#fffe;width:35px;height:35px;color:#716890;box-shadow:0 2px 3px #40328014;padding:8px}
+.toy-heart:is([aria-pressed=true],:hover){color:#ef476d}
+.toy-heart[aria-pressed=true] svg{fill:#ff6384;animation:toy-like .4s}
+.toy-heart[aria-pressed=true] path{fill:#ff6384}
+.toy-new{position:absolute;left:15px;top:17px;border-radius:10px;background:#ffda4f;box-shadow:0 3px 0 #efa535;color:#773b14;padding:5px 10px;font:700 14px/1 var(--round);transform:rotate(-4deg)}
+@media(hover:hover){.toy-card:has(.toy-open:hover){transform:translateY(-5px);box-shadow:0 7px 0 #d3cdef,0 14px 22px #53448d18}}
+.toy-open:is(:hover,:focus-visible) .toy-body{animation:toy-jump .7s ease-out}
+.toy-open:is(:hover,:focus-visible) .toy-play{background:#825ef6}
+.toy-card:has(.toy-open:active){transform:translateY(3px);box-shadow:0 2px 0 #e0ddef}
+@keyframes toy-in{from{opacity:.25;transform:translateY(8px)}}
+@keyframes toy-jump{20%{transform:scale(1.04,.94)}50%{transform:translateY(-7%) rotate(-5deg)}80%{transform:scale(1.03,.97)}}
+@keyframes toy-like{45%{transform:scale(1.35)}}
+.empty-shelf{grid-column:1/-1;text-align:center;padding:35px 0}
+.empty-shelf>.toy-icon{margin:0 auto 15px;width:55px;height:55px;color:#f5698a}
+.empty-shelf h3{font-size:24px}
+.empty-shelf p{color:#635b87;margin:10px 0 24px}
+/* Stage picker keeps the next playable level visible, even on longer paths. */
+.library-back{display:inline-flex;margin-bottom:20px}
+.stage-hero{display:flex;align-items:center;gap:26px;padding:14px 32px 14px 14px;background:#fff;border-radius:28px;box-shadow:0 5px 0 #e4e1f3}
+.stage-hero .toy-scene{width:240px;flex:none}
+.stage-hero h1{font-size:clamp(26px,3.1vw,39px)}
+.stage-hero p{margin:8px 0 0}
+.stage-hero .toy-primary{margin-left:auto;flex:none}
+.stage-title>span{font-size:18px;color:#5e5781}
+.stage-group{padding:18px 22px;margin:18px 0;border-radius:22px;background:white;box-shadow:0 4px 0 #e5e2f2}
+.stage-group summary{display:flex;align-items:center;gap:14px;cursor:pointer;font-size:23px}
+.stage-group summary::-webkit-details-marker{display:none}
+.stage-group summary b{display:grid;place-items:center;border-radius:15px;background:#f1ecff;color:#6946d6;width:43px;height:43px}
+.stage-group summary small{font:700 16px var(--round);margin-left:auto;color:#746b93}
+.stage-group summary svg{width:22px;transition:transform .2s}
+.stage-group[open] summary svg{transform:rotate(-180deg)}
+.stage-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;padding:20px 0 8px}
+.stage-tile{min-height:84px;display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap;padding:12px;border-radius:19px;box-shadow:0 4px 0 #dedeea}
+.stage-tile:disabled{color:#817a9a;background:#f4f3fa;opacity:1;cursor:not-allowed}
+.stage-tile small{flex-basis:100%;font-size:13px;line-height:1.2;font-weight:700}
+.stage-tile b{font-size:24px}
+.stage-tile.ready{color:white;background:#6e50e4;box-shadow:0 4px 0 #4e30af}
+.stage-tile.won{background:#fff4be;color:#8c511b;box-shadow:0 4px 0 #f8cb64}
+.stage-tile.won svg{width:23px;height:23px}
+.stage-tile:not(:disabled):hover{transform:translateY(-3px)}
+.simple-game-header{background:white;margin:0 auto 18px;min-height:0;max-width:1100px;padding:11px 18px;gap:14px;box-shadow:0 4px 0 #36247412;border:0;border-radius:24px;color:var(--plum)}
+.simple-game-header .game-back,.simple-game-header .listen{display:grid;place-items:center;width:44px;height:44px;padding:0;font-size:20px;color:#6044c9;background:#f1edff;border-radius:15px}
+.simple-game-header .listen{background:#6c4bde;color:white;box-shadow:0 3px 0 #5438b8}
+.simple-game-header .pill{font:700 16px var(--round);background:#f1edff;color:#6844c9;border-radius:50px;padding:8px 14px}
+.simple-game-header .game-header-icon,.simple-game-header:has(+.game-route) .game-header-icon{width:66px;height:auto;background:none;box-shadow:none}
+.instruction p{margin:.4em 0 0;font-size:20px}
+.route-avatar{display:block;width:95%}
+.factory-buddy .toy-bimo{width:90%;margin:auto}
+.game-actions button:not([hidden]){display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.game-actions .primary,.game-actions .secondary{font-family:var(--round);font-weight:700}
+.game-actions button[hidden]{display:none}
+.game-actions .primary{background:#694ade;box-shadow:0 5px 0 #4934ad}
+.retry-mascot .toy-bimo,.celebrate .celebration-icon .toy-star{width:92px;height:auto;margin:auto}
+.game-memory .memory-tile:not(.revealed){background:linear-gradient(140deg,#9f86ff,#7053d7);border-color:#c6bdff;box-shadow:0 5px 0 #5e46ac}
+.game-memory .memory-tile .card-back{border:0;font:700 48px var(--round);color:white;text-shadow:0 4px #4e398963}
+.game-memory .memory-board{grid-template-columns:repeat(var(--cols),minmax(0,1fr));max-width:610px}
+.game-memory.advanced .memory-board{max-width:790px;gap:12px}
+.game-memory.advanced .memory-tile{min-height:99px}
+.game-memory.advanced .picture-card{height:84px}
+.game-memory.advanced .picture-card .object{font-size:40px}
+.game-pattern.advanced .pattern-train{display:grid;grid-template-columns:repeat(var(--period),minmax(0,1fr));max-width:800px;gap:12px}
+.game-pattern.advanced .train-car{min-width:0;justify-content:center}
+.game-pattern.advanced .train-car .picture-card,.game-pattern.advanced .train-car .blank-icon{max-width:100%}
+.game-pattern.advanced .train-car>small{color:#4b5073}
+body:has(.game-packing) .simple-game-header{color:var(--plum)}
+@media(max-width:1100px){
+  .toy-shelf{gap:22px 16px}
+  .toy-caption{padding:12px 40px 10px 8px}
+  .toy-play{width:32px;height:32px;right:5px}
+  .shelf-tabs{gap:6px}
+  .shelf-tabs button{padding:9px 12px}
+  .park-mascots{right:11%;height:95%;top:3%}
+  .park-intro{padding-left:4%}
+  .stage-hero .toy-scene{width:190px}
+}
+@media(max-width:980px){
+  .toy-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .play-library .shelf-bar{flex-wrap:wrap;gap:13px;margin:23px 0 18px}
+  .park-land{min-width:930px;right:-8%}
+  .stage-hero{gap:18px}
+  .stage-hero .toy-scene{width:150px}
+  .stage-hero .toy-primary{padding:13px 14px;font-size:17px}
+}
+@media(max-width:760px){
+  .play-bar-inner{padding:12px 0}
+  .play-bar #brand{font-size:25px;gap:6px}
+  #brand .toy-bimo{width:46px}
+  .play-bar nav{gap:8px}
+  .play-bar nav button,.play-stars,.play-bar nav #parentsBtn{height:40px;min-width:40px;padding:0 9px;font-size:18px;border-radius:14px}
+  .play-bar #parentsBtn span{display:none}
+  .play-stars .toy-star{width:23px;height:23px}
+  .play-stars{gap:4px}
+  body>main#app{padding:18px 4% 40px}
+  body>header.play-bar{padding:0 4%}
+  .park-intro h1{font-size:clamp(29px,5.2vw,38px)}
+  .park-intro p{font-size:15px;margin:8px 0 16px}
+  .park-intro{padding:20px 0 25px 5%;max-width:62%}
+  .park-mascots{height:80%;top:10%;right:5%}
+  .park-star{left:-15%;top:52%}
+  .park-banner{min-height:184px;border-radius:25px}
+  .park-land{right:-16%;min-width:810px}
+  .park-speech{left:auto;right:70%;top:2%;font-size:14px;border-radius:14px 14px 4px 14px;padding:8px}
+  .toy-primary{font-size:17px;min-height:42px;padding:11px 16px;border-radius:15px}
+  .shelf-bar h2,.stage-title h2{font-size:25px}
+  .stage-hero{display:grid;grid-template-columns:120px 1fr;gap:10px 16px;padding:14px 14px 18px}
+  .stage-hero .toy-scene{grid-row:span 2;width:100%;height:100%;aspect-ratio:auto}
+  .stage-hero .toy-drawing{width:100%}
+  .stage-hero .toy-primary{margin:0 auto 0 0;grid-column:2}
+  .stage-hero p{font-size:14px}
+  .stage-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .stage-group{padding:12px}
+  .stage-group summary{font-size:19px;gap:8px}
+  .stage-group summary b{width:36px;height:36px}
+  .stage-group summary small{font-size:14px}
+  .stage-tile{padding:8px 3px;gap:4px}
+  .stage-tile small{font-size:11px}
+  .simple-game-header{gap:8px;flex-wrap:nowrap;padding:9px 10px;border-radius:18px}
+  .simple-game-header h1{min-width:0;font-size:21px}
+  .simple-game-header .pill{padding:6px 9px;font-size:13px}
+  .simple-game-header .game-header-icon,.simple-game-header:has(+.game-route) .game-header-icon{display:none}
+  .simple-game-header .game-back,.simple-game-header .listen{width:38px;height:38px;flex-shrink:0;font-size:18px;border-radius:12px}
+  .instruction p{font-size:17px}
+  .game-actions{gap:10px}
+  .game-actions button:not([hidden]){gap:5px}
+  .game-actions .primary,.game-actions .secondary{font-size:16px;min-width:0;padding:12px 14px;min-height:46px}
+  .game-memory .memory-tile .card-back{font-size:32px}
+  .game-memory.advanced .memory-board{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  .game-memory.advanced .memory-tile{min-height:62px}
+  .game-memory.advanced .picture-card{height:57px;border-radius:11px}
+  .game-memory.advanced .picture-card .object{font-size:26px}
+  .game-pattern.advanced .pattern-train{display:flex;gap:10px 5px;padding:9px}
+  .game-pattern.advanced .train-car{width:calc((100% - 20px)/5);padding:2px}
+  .game-pattern.advanced .train-car .object{font-size:24px}
+}
+@media(max-width:690px){
+  .toy-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 13px}
+  .toy-card{border-radius:22px}
+  .toy-open{padding:5px}
+  .toy-scene{aspect-ratio:1.55;border-radius:17px}
+  .toy-card .toy-heart{right:9px;top:10px;width:32px;height:32px;padding:7px}
+  .toy-new{left:8px;top:11px;font-size:12px;padding:4px 7px}
+  .shelf-tabs{width:100%;justify-content:space-between}
+  .shelf-tabs button{padding:8px 5px;gap:5px;font-size:14px;flex-direction:column;flex:1;min-width:0;border-radius:14px}
+  .shelf-tabs button .toy-icon{width:20px;height:20px}
+  .toy-caption{padding:10px 4px 8px;gap:8px}
+  .toy-caption strong{font-size:clamp(16px,4.1vw,20px)}
+  .toy-play{top:auto;bottom:5px;right:5px;transform:none;width:26px;height:26px}
+  .toy-play .toy-icon{width:13px;height:13px}
+  .toy-score{font-size:13px}
+  .toy-score .toy-star{width:18px;height:18px}
+  .park-mascots{width:31%;height:auto;top:50%;transform:translateY(-50%);right:4%}
+  .park-star{width:27%;left:-15%;top:69%}
+  .park-star .toy-star{width:100%}
+  .park-land{min-width:660px;right:-21%}
+}
+@media(max-width:530px){
+  .play-bar #brand{font-size:22px}
+  #brand .toy-bimo{width:40px}
+  .play-bar nav button,.play-stars,.play-bar nav #parentsBtn{font-size:16px;min-width:36px;height:36px;padding:0 7px}
+  .play-bar nav #parentsBtn svg{width:20px}
+  .play-bar nav{gap:6px}
+  .park-intro h1{font-size:clamp(26px,6.9vw,34px);max-width:8em}
+  .park-intro p{font-size:13px;margin:6px 0 13px;max-width:17em}
+  .park-banner{min-height:165px;border-radius:22px}
+  .park-mascots{width:36%;right:2%}
+  .park-intro{max-width:61%;padding:17px 0 22px 5%}
+  .park-land{min-width:550px;right:-20%}
+  .play-library .shelf-bar{margin-top:20px}
+  .shelf-bar h2{font-size:24px}
+  .stage-hero{grid-template-columns:30% 1fr;gap:9px 12px;border-radius:20px;padding:10px 10px 16px}
+  .stage-hero h1{font-size:22px}
+  .stage-title{margin:24px 0 13px}
+  .stage-tile{border-radius:14px}
+  .game-actions .primary,.game-actions .secondary{padding:10px 12px;font-size:15px}
+  .game-actions .primary{min-height:43px}
+  .game-actions button:not([hidden]){gap:4px}
+  .simple-game-header h1{font-size:18px}
+}
+@media(max-width:380px){
+  .play-bar #brand span{max-width:48px;line-height:.9;font-size:19px}
+  .toy-caption strong{font-size:15px}
+  .shelf-tabs button{font-size:12px}
+  .simple-game-header .pill{font-size:11px}
+  .stage-group summary{font-size:17px}
+  .game-actions .secondary{padding:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .play-library *,.play-bar *,.toy-eyes,.bimo-wave{animation:none!important;transition:none!important}
+  .waving+.park-speech{opacity:1}
+}
+@media print{body>header.play-bar{display:none}}
+
+/* Keep pictures tied to their card sizes; large/small is a clue in some games. */
+.object-art,.lesson-illustration{pointer-events:none}
+.object-art{display:inline-block;vertical-align:middle;width:1.2em;height:1.2em}
+.picture-card .object-art{display:block;width:1.24em;height:1.24em;max-width:100%;max-height:100%;filter:drop-shadow(0 2px 1px #38287a1c)}
+.picture-card .object{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.picture-card .object-art,.toy-scene .toy-drawing{transition:scale .2s}
+.game button:not(:disabled):hover .picture-card .object-art{scale:1.04}
+.factory-buddy{width:83px;flex:none;aspect-ratio:1;display:grid;place-items:center}
+.factory-object-path .object-art{width:1.5em;height:1.5em}
+.game-route .route-board{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.game-route .route-cell :is(.object-art,.lesson-illustration,.toy-star){width:80%;height:auto;display:block}
+.game-route .route-cell{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.game-route .route-cell .toy-star{animation:star-breathe 3s ease-in-out infinite}
+.game-route .route-cell.wall{filter:none}
+.game-packing .bag-icon .lesson-illustration{display:block;width:1.1em;height:1.1em}
+.game-matrix .matrix-board{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.game-matrix .matrix-cell{padding:5px;min-width:0;min-height:0;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.matrix-cell .object-art{width:87%;height:auto;max-height:95%}
+.symbol-button .object-art{width:1.15em;height:1.15em}
+.matrix-cell small .toy-icon{color:#372955;background:white;border-radius:6px;padding:2px;width:18px;height:18px}
+.game-music .lesson-illustration{width:1.12em;height:1.12em}
+.game-music .note{line-height:1}
+.game-memory .memory-board:has(>.memory-tile:nth-child(17)){width:100%}
+body:has(.game-lights){background:#efedff!important}
+body:has(.game-route){background:#ebfcff!important}
+body:has(.game-packing){background:linear-gradient(130deg,#a2e7ff,#d4ceff)!important}
+body:has(.game-factory){background:#f3f0ff!important}
+body:has(.game-pixel){background:#fff1f7!important}
+dialog:has(.celebrate,.retry-popup){max-width:555px;background:white;overflow-x:hidden;color:var(--plum);border:none;border-radius:30px;padding:24px 28px;box-shadow:0 10px 0 #d9d3fc,0 18px 80px #21115563}
+dialog::backdrop{background:#25194873;backdrop-filter:blur(4px)}
+dialog:is([open]):has(.celebrate,.retry-popup){animation:pop-in .28s cubic-bezier(.21,.76,.33,1.32)}
+@keyframes pop-in{from{transform:translateY(20px) scale(.92);opacity:.3}}
+dialog .celebrate{padding:0 0 10px}
+.celebrate .party-sprinkles{position:absolute;top:10%;left:5%;width:90%;height:30%;justify-content:space-between;align-items:center}
+.party-sprinkles span{color:#8f67ee;font-size:25px}
+.party-sprinkles span:nth-child(3){visibility:hidden}
+.celebrate .eyebrow{margin:18px auto 5px;color:#7153ca;font-size:13px;letter-spacing:1px;display:block}
+.celebrate .reward{font:700 17px var(--round);padding:10px 19px;border-radius:20px;background:#fff5d2;color:#865216}
+dialog :is(.celebrate,.retry-popup) .primary{background:#6949dc;color:white;box-shadow:0 4px 0 #4a32a8;font:700 17px var(--round)}
+dialog :is(.celebrate,.retry-popup) .secondary,dialog .close{background:#f1edff;color:#5a468f;border-color:#ddd2ff}
+dialog :is(.celebrate,.retry-popup) .secondary{font:700 16px var(--round)}
+.retry-mascot .toy-bimo{width:76px;margin:0 auto 12px}
+@media(min-width:761px) and (max-height:850px) {
+  body[data-world] .play-bar-inner{padding:8px 0}
+  body[data-world]>main#app{padding-top:14px}
+  .simple-game-header{margin-bottom:10px;padding:7px 14px}
+  .instruction{padding-bottom:12px!important}
+  .instruction p{margin:2px 0;line-height:1.35}
+  .game-actions{margin-top:18px}
+  .game-actions .primary,.game-actions .secondary{min-height:46px;padding:12px 23px}
+  .game-flow .flow-garden{width:min(100%,clamp(318px,calc(100dvh - 356px),480px))}
+  .game-flow .flow-meter{margin-top:14px}
+  .game-lights .lights-sky{padding:12px 4% 26px}
+  .game-lights .lights-row{margin-top:18px}
+  .game-lights .lights-lamp{max-width:104px}
+  .game-lights .lights-controls{margin-top:17px;row-gap:12px}
+  .game-lights .lights-tip{margin-top:13px}
+  .game-lights .lights-switch{min-height:60px;padding:6px}
+}
+@media(max-width:760px){
+  .factory-buddy{width:49px}
+  .factory-object-path .object-art{width:1.17em;height:1.17em}
+  .game-matrix .matrix-cell{padding:2px}
+  .matrix-cell small .toy-icon{width:15px;height:15px}
+  .stage-hero .toy-scene .toy-drawing{top:50%;bottom:auto;transform:translateY(-50%)}
+  dialog:has(.celebrate,.retry-popup){padding:18px}
+  .celebrate .party-sprinkles{display:none}
+  .celebrate h2,.retry-popup h2{font-size:24px}
+  .simple-game-header .game-back{margin:0}
+}
+@media(prefers-reduced-motion:reduce){
+  dialog:is([open]):has(.celebrate,.retry-popup),.game-route .route-cell .toy-star{animation:none}
+}
+/* Vector cues scale with their adjacent caption, including draggable code. */
+.inline-art{display:inline-block;width:1.22em;height:1.22em;vertical-align:-.24em;line-height:1;flex:none;pointer-events:none}
+.inline-art>svg,.game .inline-art>svg{display:block;width:100%;height:100%;vertical-align:middle}
+.factory-spellbox .empty .inline-art{margin:0 .1em}
+.game-route .route-avatar{width:96%}
+.game-route .route-avatar .toy-bimo{display:block;width:100%;height:auto}
+.game-route .route-directions .command b{white-space:nowrap}
+.game-route .route-directions .command[data-value="C"] b{font-size:23px}
+.game .token.group{font-size:17px}
+.game .token .inline-art{width:1.36em;height:1.36em;vertical-align:-.32em}
+.game .pixel-swatch .inline-art{border:0;box-shadow:none;padding:0;background:none}
+.game .picture-card .badge-star{line-height:1}
+@media(max-width:520px){
+  .game-route .route-directions .command[data-value="C"] b{font-size:18px}
+  .game .token.group{font-size:15px}
+}
+.factory-listen{color:#fff}
+.factory-path .visual-machine-key{padding:0}
+.factory-spellbox .empty>span{letter-spacing:normal}
+.game-factory .command[data-value="if"] b{font-size:24px;white-space:nowrap}
+.game .command .direction{width:1em;height:1em;vertical-align:middle}
+.game .command .direction svg{stroke-linecap:round}
+.game .token .direction{width:1.08em;height:1.08em;vertical-align:-.23em}
+.game .token:not(:disabled):active,.game .command:not(:disabled):active{scale:.94}
+.game .token,.game .command{transition:scale .13s,box-shadow .18s}
+.game .route-board .route-avatar .toy-bimo{animation:bimo-lift 3s ease-in-out infinite}
+@keyframes bimo-lift{0%,100%{translate:0 1%}50%{translate:0 -5%}}
+@media(min-width:761px) and (max-height:900px) {
+  .game-sort .tray{padding:14px}
+  .game-sort .bins{margin-top:15px}
+  .game-sort .sort-house{width:105px}
+  .game-sort .sort-house-target{gap:1px}
+  .game-sort .sort-home{padding:10px 12px}
+  .game-sort .placed-items{min-height:48px;margin:2px 0}
+  .game-route .route-board{max-width:min(410px,52dvh)}
+  .game-route .route-mission{padding:9px 18px;font-size:20px;margin-bottom:16px}
+  .game-route .route-layout{margin-top:10px}
+  .game-route .route-control-card{padding:14px 18px}
+  .game-route .route-control-card h3{margin-bottom:13px}
+  .game-route .route-controls{gap:18px}
+  .game-route .route-code .program{min-height:105px!important;margin-bottom:14px!important}
+  .game-packing .packing-bags{margin:23px 0 19px}
+  .game-packing .bag{gap:6px;padding:26px 18px 10px;min-height:0}
+  .game-packing .bag-icon{font-size:68px}
+  .game-packing .placed-items{min-height:48px}
+  .game-packing .provisions{padding:13px 18px 17px;gap:14px}
+  .game-packing .provision{min-height:106px;min-width:96px;padding:7px;gap:6px}
+  .game-packing .provision>span:first-child{font-size:44px}
+  .game-packing .play-tools{margin:6px 0}
+  .game-factory .factory-brief{padding:9px 18px;border-width:3px;margin-bottom:14px}
+  .game-factory .factory-brief h2{font-size:24px}
+  .game-factory .factory-brief p{font-size:14px;margin-top:3px}
+  .game-factory .factory-buddy{width:59px;padding:6px}
+  .game-factory .factory-listen{min-height:52px;min-width:52px;font-size:24px}
+  .game-factory .factory-path{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:10px auto 15px}
+  .game-factory .factory-object-path{margin:0;font-size:20px}
+  .game-factory .visual-machine-key{margin:0}
+  .game-factory .visual-machine-key>span{padding:5px 14px;gap:8px}
+  .game-factory .machine-swatch{width:31px;height:31px;font-size:16px}
+  .game-factory .factory-stage{padding:14px 16px;min-height:0;gap:15px}
+  .game-factory .factory-spellbox{padding:13px 18px;border-width:4px;border-radius:26px}
+  .game-factory .factory-spellbox h3{font-size:20px;margin-bottom:12px}
+  .game-factory .program{padding:10px!important;min-height:86px!important;margin-bottom:12px!important}
+  .game-factory .factory-spellbox .empty{gap:3px}
+  .game-factory .factory-spellbox .empty>span{font-size:28px}
+  .game-factory .command{padding:11px;gap:3px;min-height:66px}
+  .game-factory .command b{font-size:27px}
+  .game-factory .command small{font-size:16px}
+  .game-factory .factory-edit-tip{margin-top:13px}
+  .game-factory .factory-run{padding:10px;font-size:22px}
+  .game-factory .factory-reset{padding:4px 14px;font-size:21px}
+}
+@media(max-width:760px) {
+  .factory-brief{padding:10px 13px}
+  .factory-brief h2{font-size:18px}
+  .factory-brief p{line-height:1.4}
+  .game-factory .factory-path{margin:12px auto}
+  .game-factory .factory-path .visual-machine-key>span{gap:5px;padding:7px}
+  .game-factory .factory-stage{min-height:0;padding:12px 14px 18px;gap:20px}
+  .game-factory .factory-pair>div{gap:6px}
+  .game-factory .factory-pair .picture-card{width:80px;height:83px}
+  .game-factory .factory-pair b{font-size:12px}
+  .game-factory .factory-arrow{font-size:36px}
+  .game-factory .factory-spellbox{padding:13px}
+  .game-factory .factory-spellbox h3{font-size:19px;margin-bottom:8px}
+  .game-factory .program{min-height:81px!important;margin-bottom:13px!important}
+  .game-factory .factory-spellbox .empty{gap:3px}
+  .game-factory .factory-spellbox .empty>span{font-size:25px}
+  .game-factory .factory-spellbox .command{min-height:62px;padding:8px;gap:4px}
+  .game-factory .factory-spellbox .command b{font-size:24px}
+  .game-factory .factory-spellbox .command[data-value="if"] b{font-size:18px}
+  .game-factory .factory-edit-tip{font-size:12px;margin-top:12px}
+  .game-factory .factory-actions button{font-size:19px;padding:10px 5px}
+  .game-factory .factory-actions .factory-reset{min-width:65px}
+  .game-route .route-directions .command{padding:5px}
+  .game-route .route-legend{margin-top:9px}
+  .game-route .route-mission{margin-bottom:13px}
+  .game-route .route-layout{gap:12px}
+  .game-route .route-control-card{padding:12px}
+  .game-route .route-control-card h3{margin-bottom:10px}
+  .game-route .route-controls{gap:14px}
+  .game-sort .sort-house{width:92px}
+  .game-sort .sort-house-target{gap:1px}
+  .game-sort .placed-items{min-height:44px}
+  .game-sort .sort-home{padding:8px}
+  .game-packing .bag{padding:28px 10px 12px;gap:10px;min-height:0}
+  .game-packing .placed-items{min-height:45px}
+  .game-packing .bag-icon{font-size:64px}
+  .game-packing .provision{min-height:94px;padding:7px;gap:6px}
+  .game-packing .provisions{padding:12px 8px 17px;gap:15px 8px}
+  .game-packing .packing-bags{margin-bottom:18px}
+  .game-pattern.advanced .train-car .picture-card,.game-pattern.advanced .train-car .blank-icon{height:43px}
+}
+@media(prefers-reduced-motion:reduce){
+  .game .route-board .route-avatar .toy-bimo{animation:none}
+  .game .token,.game .command,.picture-card .object-art{transition:none}
+}

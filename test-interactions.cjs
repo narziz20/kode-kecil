@@ -4,10 +4,28 @@ const el=()=>({open:false,showModal(){this.open=true;},close(){this.open=false;}
 const elements=new Map();
 const document={body:{dataset:{},style:{setProperty(){},removeProperty(){}}},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},querySelectorAll:()=>[],addEventListener(k,f){(listeners[k]??=[]).push(f)}};
 const ctx=vm.createContext({document,window:{addEventListener(){},scrollTo(){}},localStorage:{getItem(){},setItem(){}},structuredClone,console,setTimeout,clearTimeout,requestAnimationFrame:()=>1,cancelAnimationFrame(){},Date});
-for(const file of ['engine.js','lessons.js','pixel-data.js','pixel.js','journey.js','interactions.js','playful.js','voice.js','world-themes.js','motion.js','app.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),ctx);
+for(const [,file] of fs.readFileSync('dist/index.html','utf8').matchAll(/<script src="([^"]+)">/g))vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx),open=id=>run(`dialog.close();openMission(${id})`);
 const drop=(kind,value,type,index)=>run(`applyDrop(${JSON.stringify(kind)},${JSON.stringify(String(value))},{dataset:{dropKind:${JSON.stringify(type)},value:${JSON.stringify(String(index))}${type==='program'&&index!==undefined?',index:'+JSON.stringify(String(index)):''}}})`);
-for(let level=0;level<5;level++)for(let type=0;type<10;type++)open(level*200+type);
+// Check the rendered screens, including controls that are empty before the first move.
+// Emoji keys in mission data are fine, but the child should see only local artwork.
+function checkScreen(id) {
+  for(const key of ['#app','#game']){
+    const html=elements.get(key).innerHTML;
+    const visible=html.replace(/<[^>]*>/gu,'');
+    assert.doesNotMatch(visible,/\p{Emoji_Presentation}|\uFE0F|\$\{|undefined|NaN/u,'Unrendered picture on '+id+' '+key);
+    assert.doesNotMatch(html,/<image\b|(?:src|href)="https?:/u,'Non-local art on '+id);
+  }
+}
+for(let id=0;id<run('TOTAL_MISSIONS');id++){
+  open(id);
+  checkScreen(id);
+  if(run("['route','music','factory'].includes(m.type)")){
+    run('state.program=E.solution(m);renderGame()');
+    checkScreen(id);
+  }
+}
+console.log('PASS: all 1,385 game screens and populated code editors use local artwork without unrendered captions.');
 open(1);assert(drop('sort',0,'sort',1));assert.equal(run('state.answer[0]'),1);assert(drop('sort',0,'sort',0));assert.equal(run('state.answer[0]'),0);
 assert.equal(drop('sort',1,'packing',0),false);assert.equal(run('state.answer[1]'),-1);
 // Sorting keeps one visible copy per card and only accepts return to its original slot.
@@ -62,6 +80,12 @@ open(609);run('state.answer[0]=0;state.answer[1]=1');run("playfulAction('countDo
 for(let world=0;world<20;world++){open(world*10+1);assert.equal(document.body.dataset.world,run(`E.themes[${world}].slug`));run('home()');assert.equal(document.body.dataset.world,undefined);}
 // Each game has an independent, ordered path; old saved IDs stay intact.
 run('progress={done:[],last:6}');
+const allIds=Array.from(run('E.types.flatMap(t=>pathIds(t.id))'));
+assert.equal(run('E.types.length'),16);
+assert.equal(run('TOTAL_MISSIONS'),1385);
+assert.deepEqual(allIds.sort((a,b)=>a-b),Array.from({length:1385},(_,i)=>i));
+assert.equal(run('cleanProgress({done:[0,1144,1384],last:1384}).last'),1384);
+assert.throws(()=>run('cleanProgress({done:[1385],last:0})'));
 for(const type of run('E.types.map(t=>t.id)')){
  const ids=Array.from(run(`pathIds('${type}')`));assert.equal(run(`unlocked(${ids[0]})`),true);assert.equal(run(`unlocked(${ids[1]})`),false);
  open(ids[0]);run('win()');assert.equal(run(`unlocked(${ids[1]})`),true);assert.match(elements.get('#dialog').innerHTML,new RegExp(`data-value="${ids[1]}"`));const count=run('progress.done.length');run('win()');assert.equal(run('progress.done.length'),count);
@@ -72,13 +96,95 @@ for(let id=1000;id<1045;id++){
  open(id);assert.equal(run('E.validate(m,state.answer)'),false);run('hint()');run('state.answer=E.solution(m)');assert.equal(run('E.validate(m,state.answer)'),true);
 }
 open(1015);const storyBefore=run('JSON.stringify(state.answer)');assert(drop('story',0,'story',1));assert.notEqual(run('JSON.stringify(state.answer)'),storyBefore);run("action('reset')");assert.equal(run('JSON.stringify(state.answer)'),storyBefore);
-console.log('PASS: 14 independent paths, sequential unlocks, same-game continuation, replay deduplication, saved progress migration, 45 new solvable lessons, story drag and reset.');
+console.log('PASS: 16 independent paths, sequential unlocks, same-game continuation, replay deduplication, saved progress migration, 45 new solvable lessons, story drag and reset.');
 
 // Single-question flow: incorrect choices stay put; correct choices advance once.
 open(1003);assert.equal(run('state.question||0'),0);run("action('cause','0:'+m.questions[0].choices.findIndex(c=>!c.correct))");assert.equal(run('state.question||0'),0);assert.equal(elements.get('#dialog').open,true);run("playfulAction('tryAgain');action('cause','0:'+m.questions[0].choices.findIndex(c=>c.correct))");assert.equal(run('state.question'),1);assert.equal(elements.get('#check').hidden,true);run("action('cause','1:'+m.questions[1].choices.findIndex(c=>c.correct))");assert(run('progress.done.includes(1003)'));run("action('reset')");assert.equal(run('state.question||0'),0);
 console.log('PASS: immediate visual answers, one question at a time, retry preservation, multi-question completion and reset.');
 ctx.setTimeout=f=>{f();return 0;};
 (async()=>{
+  // Reach every new win screen with the same controls used in the game.
+  const press=(action,value='')=>run(`action(${JSON.stringify(action)},${JSON.stringify(String(value))})`);
+  const snapshot=()=>run('JSON.stringify([state.answer,state.program,state.matched,state.flipped])');
+  for(const type of ['flow','lights','route','pattern','matrix','memory']){
+    const ids=Array.from(run(`pathIds('${type}')`));
+    const bonus=ids[0]<1000;
+    assert.equal(ids.length,bonus?110:100);
+    if(bonus){
+      run(`progress={done:pathIds('${type}').slice(0,99),last:${ids[98]}}`);
+      assert.equal(run(`unlocked(${ids[100]})`),false);
+      await press('open',ids[99]);run('win()');
+      assert.equal(run(`unlocked(${ids[100]})`),true);
+      assert.match(elements.get('#dialog').innerHTML,new RegExp(`data-value="${ids[100]}"`));
+      await press('next',ids[100]);
+    }else{
+      run('dialog.close();progress={done:[],last:0}');
+      await press('open',ids[0]);
+    }
+    for(let i=bonus?100:0;i<ids.length;i++){
+      const id=ids[i],nextId=ids[i+1],mission=run('m'),solution=run('E.solution(m)');
+      assert.equal(mission.id,id);
+      if(nextId!==undefined){
+        await press('open',nextId);
+        assert.equal(run('m.id'),id,'Skip allowed at '+id);
+      }
+      const before=snapshot();
+      await press('hint');
+      assert.equal(snapshot(),before,'Hint changed mission '+id);
+      if(type==='flow'||type==='lights'){
+        const key=type==='flow'?'flowTurn':'lightSwitch';
+        assert.equal(elements.get('#status').textContent,run('lessonClue()'));
+        assert.match(run('lessonClue()'),type==='flow'?/pipa|air|tangki/i:/bintang/i);
+        const target=type==='flow'?mission.tiles.findIndex((v,j)=>v!==solution[j]):0;
+        await press(key, -1);
+        if(type==='flow')await press(key,mission.start);
+        assert.equal(snapshot(),before);
+        await press(key,target);
+        assert.notEqual(snapshot(),before);
+        await press('reset');
+        assert.equal(snapshot(),before);
+        await press('check');
+        assert.equal(elements.get('#dialog').open,true);
+        assert.equal(elements.get('#dialog').dataset.feedback,'true');
+        await press('tryAgain');
+        assert.equal(snapshot(),before);
+        for(let j=0;j<solution.length;j++){
+          if(type==='lights'){
+            if(solution[j])await press(key,j);
+          }else{
+            for(let n=0;n<3&&run(`state.answer[${j}]`)!==solution[j];n++)await press(key,j);
+          }
+        }
+        assert.equal(run('E.validate(m,state.answer)'),true);
+      }else if(type==='route'){
+        for(const step of solution)await press('add',step.type);
+      }else if(type==='pattern'){
+        for(let j=0;j<solution.length;j++){
+          const choice=run(`m.choices.findIndex(c=>E.cardKey(c)===E.cardKey(E.solution(m)[${j}]))`);
+          assert(drop('pattern',choice,'pattern',j));
+        }
+      }else if(type==='matrix'){
+        mission.clues.forEach((v,j)=>{if(v<0)assert(drop('matrix',solution[j],'matrix',j));});
+      }else{
+        const pairs=new Map();
+        for(const [j,{pair}] of mission.cards.entries()){
+          if(pairs.has(pair)){await press('memory',pairs.get(pair));await press('memory',j);}
+          else pairs.set(pair,j);
+        }
+      }
+      if(type!=='memory')await press('check');
+      assert.equal(run('progress.done.includes(m.id)'),true,'Unfinished mission '+id);
+      assert.equal(run('progress.done.length'),i+1);
+      if(nextId!==undefined){
+        assert.equal(run('next()'),nextId);
+        await press('next',nextId);
+      }else{
+        assert.doesNotMatch(elements.get('#dialog').innerHTML,/data-action="next"/);
+        assert.equal(run('next()'),ids[0]);
+      }
+    }
+  }
+  console.log('PASS: 1,385 distinct mission IDs, 240 new wins via game controls, contextual hints, retry, reset, gated bonus levels 101–110 and end-of-path replay.');
   open(6);run("state.program=[{type:'L'}]");await run('check()');assert.match(elements.get('#status').textContent,/Belum pas/);assert.equal(run('state.busy'),false);assert.match(elements.get('#dialog').innerHTML,/Coba lagi/);assert.equal(elements.get('#dialog').open,true);
   open(7);run("state.program=[{type:String((+m.target[0]+1)%4)}]");await run('check()');assert.match(elements.get('#status').textContent,/bunyi nomor 1/);assert.equal(run('state.busy'),false);
   open(1);await run('check()');assert.match(elements.get('#status').textContent,/belum punya rumah/);

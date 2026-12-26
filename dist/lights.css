@@ -1,0 +1,119 @@
+/* The row on each switch mirrors the sky, including gaps for unaffected stars. */
+.lights-board {
+  container-type:inline-size;
+  max-width:870px;
+  margin:auto;
+  text-align:center;
+}
+.lights-sky {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:18px 4% 40px;
+  border-radius:32px;
+  border:5px solid #fff;
+  background:radial-gradient(ellipse at 50% 140%,#9b6fe1 0,transparent 64%),linear-gradient(#202961,#4c4dab);
+  box-shadow:0 6px 0 #d6d9f1,0 12px 22px #2428691a;
+}
+.lights-sky::before {
+  content:"";position:absolute;inset:0;z-index:-2;
+  background-image:radial-gradient(circle,#fcf4ff 1px,transparent 2px),radial-gradient(circle,#b5bde6 1.2px,transparent 2px);
+  background-position:0 12px,16px 0;
+  background-size:113px 67px,81px 107px;
+  opacity:.62;
+}
+.lights-hills {position:absolute;inset:auto 0 0;z-index:-1;width:100%;height:32%}
+.lights-moon {position:absolute;left:3%;top:5%;width:10%;max-width:76px}
+.lights-count {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:38px;padding:6px 20px;border-radius:50px;
+  font-size:clamp(15px,2.5cqi,19px);font-weight:850;
+  background:#18234f9c;color:#fff;border:2px solid #a8b0eb70;
+}
+.lights-sky.complete .lights-count {background:#ffea91;color:#76420a;border-color:#fff9be}
+.lights-row {
+  display:flex;align-items:center;justify-content:center;
+  gap:2%;margin:30px auto 0;
+}
+.lights-lamp {
+  --edge:#babded;--rim:#373779;--cheek:#b6abe7;
+  position:relative;color:#30366c;
+  width:min(140px,calc((100% - (var(--lights-n) - 1) * 2%)/var(--lights-n)));
+  transition:transform .18s ease;
+}
+.lights-lamp.lit {--edge:#fff7ba;--rim:#f89635;--cheek:#ff9f69;color:#7e411a}
+.lights-lamp svg {display:block;width:100%;overflow:visible}
+.lights-lamp.lit svg {filter:drop-shadow(0 0 12px #ffdb4670)}
+.lights-lamp b {
+  display:inline-grid;place-items:center;margin-top:8px;
+  min-width:1.8em;min-height:1.8em;
+  font-size:clamp(13px,2.5cqi,19px);font-weight:900;
+  background:#24275e;color:#eef1ff;border-radius:50%;
+}
+.lights-lamp.lit b {color:#704209;background:#ffdf60}
+.game-lights:has(~ #coach .thinking-card) .lights-lamp.asleep:not(.asleep ~ .asleep) b {
+  outline:3px dashed #ffdf60;outline-offset:4px;
+}
+.lights-lamp.changed svg {animation:lights-wake .44s cubic-bezier(.32,1.53,.44,1) both}
+.lights-lamp.asleep.changed svg {animation-name:lights-sleep}
+.lights-glint {transform-origin:50% 50%;animation:lights-spark 2.6s ease-in-out infinite;animation-delay:calc(var(--lamp-index) * -.25s)}
+.lights-controls {
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:18px 14px;
+  max-width:calc(var(--switch-cols) * 186px);
+  margin:26px auto 0;
+}
+.lights-controls .lights-switch {
+  flex:0 1 calc((100% - (var(--switch-cols) - 1) * 14px)/var(--switch-cols));
+  min-width:0;min-height:78px;
+  display:flex;align-items:center;flex-direction:column;justify-content:center;gap:8px;
+  padding:10px 7px;border-radius:20px;border:3px solid #c1c8ea;background:#fff;
+  box-shadow:0 5px 0 #b2badd,0 8px 16px #20275a12;
+  transition:transform .12s ease,background .12s,border-color .15s;
+}
+.lights-switch[aria-pressed=true] {background:#e0f9f6;border-color:#60cfc4;box-shadow:0 5px 0 #39a99f}
+.lights-controls .lights-switch:active {transform:translateY(4px);box-shadow:0 1px 0 #919ccd}
+.lights-map {display:flex;align-items:center;justify-content:center;gap:1%;width:100%}
+.lights-map svg,.lights-map i {
+  flex:0 1 min(32px,calc(95% / var(--lights-n)));
+  min-width:0;aspect-ratio:1;
+}
+.lights-map i {background:radial-gradient(circle,#c2c8da 26%,transparent 30%)}
+.lights-slider {background:#c5cce5;border-radius:20px;padding:3px;width:43px;height:24px;box-shadow:inset 0 2px 1px #25366621}
+.lights-slider i {display:block;border-radius:50%;width:18px;height:18px;background:white;box-shadow:0 2px 2px #25366636}
+.lights-switch[aria-pressed=true] .lights-slider {background:#178678}
+.lights-switch[aria-pressed=true] .lights-slider i {transform:translateX(19px)}
+.lights-switch.changed .lights-slider i {animation:lights-slide .18s ease-out}
+.lights-switch.changed[aria-pressed=false] .lights-slider i {animation-direction:reverse}
+.lights-board .lights-tip {font-size:clamp(14px,2.3cqi,16px);font-weight:650;color:#4c5277;margin:20px 0 8px;line-height:1.45}
+.lights-board:has([data-lamps~="1"]:is(:hover,:focus-visible)) .lights-lamp:nth-child(1),
+.lights-board:has([data-lamps~="2"]:is(:hover,:focus-visible)) .lights-lamp:nth-child(2),
+.lights-board:has([data-lamps~="3"]:is(:hover,:focus-visible)) .lights-lamp:nth-child(3),
+.lights-board:has([data-lamps~="4"]:is(:hover,:focus-visible)) .lights-lamp:nth-child(4),
+.lights-board:has([data-lamps~="5"]:is(:hover,:focus-visible)) .lights-lamp:nth-child(5),
+.lights-board:has([data-lamps~="6"]:is(:hover,:focus-visible)) .lights-lamp:nth-child(6),
+.lights-board:has([data-lamps~="7"]:is(:hover,:focus-visible)) .lights-lamp:nth-child(7) {
+  transform:translateY(-8px);
+  b {outline:3px solid #90fff0;outline-offset:2px}
+}
+@media (hover:hover) {
+  .lights-switch:hover:not(:active) {transform:translateY(-3px);border-color:#8585ed}
+}
+@container (max-width:610px) {
+  .lights-board .lights-controls {--switch-cols:2;gap:14px 10px}
+  .lights-sky {padding:14px 3% 28px;border-radius:25px;border-width:4px}
+  .lights-row {gap:1%;margin-top:22px}
+  .lights-lamp {width:calc(94% / var(--lights-n));max-width:102px}
+  .lights-controls .lights-switch {padding:7px 4px;min-height:68px;border-radius:16px;gap:5px}
+  .lights-count {padding:4px 12px;min-height:32px}
+  .lights-controls:not(:has(:nth-child(4))) {--switch-cols:3}
+  .lights-map svg,.lights-map i {flex-basis:min(27px,calc(94% / var(--lights-n)))}
+}
+@keyframes lights-slide {from{transform:translateX(0)}to{transform:translateX(19px)}}
+@keyframes lights-wake {0%{transform:scale(.75) rotate(-14deg)}65%{transform:scale(1.12) rotate(5deg)}100%{transform:none}}
+@keyframes lights-sleep {0%{transform:scale(1.1)}65%{transform:scale(.94) rotate(-5deg)}100%{transform:none}}
+@keyframes lights-spark {0%,100%{opacity:.52;transform:scale(.9)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce) {
+  .lights-board * {animation:none!important;transition:none!important;transform:none!important}
+  .lights-board .lights-switch[aria-pressed=true] .lights-slider i {transform:translateX(19px)!important}
+}

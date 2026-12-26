@@ -1,6 +1,8 @@
 'use strict';
 // Hints describe the child's current attempt, then ask one question at a time.
 const thinkingQuestions = {
+  flow:['Di mana air biru berhenti?', 'Ujung pipa mana yang belum bertemu?', 'Ikuti satu jalur dari tanaman ke tangki. Apa yang perlu diputar?'],
+  lights:['Tombol mana yang bisa membangunkan bintang itu?', 'Ada dua tombol yang mengubah bintang yang sama?', 'Kalau bintangnya berubah dua kali, apa yang terjadi?'],
   cause:['Apa yang ingin kita bantu pada kejadian ini?', 'Bayangkan kamu memakai pilihanmu. Apa yang akan terjadi?', 'Bandingkan dua pilihan. Mana yang membantu menyelesaikan masalahnya?'],
   sequence:['Gambar mana yang menunjukkan awal cerita?', 'Lihat dua gambar bersebelahan. Bisa terjadi dalam urutan itu?', 'Ceritakan dari kiri ke kanan. Ada langkah yang terlalu cepat muncul?'],
   debug:['Cari dua langkah yang terasa terbalik.', 'Apa yang perlu selesai sebelum langkah ini bisa dilakukan?', 'Coba peragakan urutannya. Di bagian mana kamu perlu berhenti?'],
@@ -46,19 +48,20 @@ function showThinking(isRetry=false, override='') {
   const diagnosis=message?{text:message,focus:['factory','route','music'].includes(m.type)?'.program':''}:diagnoseAttempt();
   const question=m.type==='sort'&&!m.ruleText&&n>=2?'Pilih satu kartu. Warna atau gambar apa yang sama dengan rumahnya?':(thinkingQuestions[m.type]||[lessonClue(),lessonClue(),lessonClue()])[Math.min(n,2)];
   setStatus(`${popup?'Belum pas, tidak apa-apa. ':''}${diagnosis.text}`,'thinking',false);
-  const buttons=`<div class="coach-actions"><button class="secondary" data-action="hint">💡 ${n<2?'Bantu sedikit lagi':'Baca petunjuk lagi'}</button><button class="secondary" data-action="coachListen">🔊 Dengarkan</button></div>`;
+  const buttons=`<div class="coach-actions"><button class="secondary" data-action="hint">${Pictures.inline("💡")} ${n<2?'Bantu sedikit lagi':'Baca petunjuk lagi'}</button><button class="secondary" data-action="coachListen">${Pictures.inline("🔊")} Dengarkan</button></div>`;
   if(popup){
-    showDialog(`<section class="retry-popup" aria-labelledby="retryTitle"><div class="retry-mascot" aria-hidden="true">🤖 🌱</div><h2 id="retryTitle" tabindex="-1">Belum pas? Kita coba lagi, yuk!</h2><p class="retry-observation">${escapeHTML(diagnosis.text)}</p><div class="thinking-card"><span aria-hidden="true">💡</span><div><b>Coba pikirkan ini…</b><p>${escapeHTML(question)}</p></div></div>${buttons}<button class="primary retry-button" data-action="tryAgain">✋ Coba lagi</button><p id="retryVoiceNotice" role="status" class="mini-help"></p></section>`);
+    showDialog(`<section class="retry-popup" aria-labelledby="retryTitle"><div class="retry-mascot" aria-hidden="true">${Art.bimo()}</div><h2 id="retryTitle" tabindex="-1">Belum pas? Kita coba lagi, yuk!</h2><p class="retry-observation">${Pictures.caption(diagnosis.text)}</p><div class="thinking-card"><span aria-hidden="true">${Pictures.inline("💡")}</span><div><b>Coba pikirkan ini…</b><p>${Pictures.caption(question)}</p></div></div>${buttons}<button class="primary retry-button" data-action="tryAgain">${Pictures.inline("✋")} Coba lagi</button><p id="retryVoiceNotice" role="status" class="mini-help"></p></section>`);
     dialog.dataset.feedback='true';
     dialog.setAttribute('aria-labelledby','retryTitle');
     $('#retryTitle')?.focus();
   }else{
     const coach=$('#coach');
-    if(coach)coach.innerHTML=`<div class="thinking-card"><span aria-hidden="true">🌱</span><div><b>Bimo punya pertanyaan</b><p>${escapeHTML(question)}</p>${buttons}<button class="secondary" data-action="tryAgain">✋ Aku mau coba</button></div></div>`;
+    if(coach)coach.innerHTML=`<div class="thinking-card"><span aria-hidden="true">${Pictures.inline("🌱")}</span><div><b>Bimo punya pertanyaan</b><p>${Pictures.caption(['lights','flow'].includes(m.type)&&n===0?diagnosis.text:question)}</p>${buttons}<button class="secondary" data-action="tryAgain">${Pictures.inline("✋")} Aku mau coba</button></div></div>`;
   }
   state.coachSpeech=`${diagnosis.text} ${question}`;speak(state.coachSpeech);
   if(diagnosis.focus)document.querySelector(diagnosis.focus)?.classList.add('clue-focus');
   reactBimo('think');
+  if(!popup)$('#coach')?.scrollIntoView({block:'nearest'});
 }
 function reactBimo(mood='happy') {
   const face=$('#bimoBuddy');if(!face)return;
@@ -71,10 +74,10 @@ function animatePlay(selector,style='pop') {
   reactBimo('happy');
 }
 function playfulTools() {
-  if(m.type==='detective')return `<div class="play-tools">${btn('crossMode','',state.crossMode?'🔎 Pilih jawaban':'✏️ Coret pilihan','secondary', 'Ganti mode mencoret')}<span>${state.crossMode?'Ketuk untuk mencoret.':''}</span></div>`;
-  if(m.type==='packing')return `<div class="play-tools">${m.targets.map((_,b)=>btn('countDots',b,`👆 Hitung tas ${b+1}`,'secondary')).join('')}<span id="countingDots" role="status">${state.dotCount?`Tas ${(state.countBag||0)+1}: titik ke-${state.dotCount} · ketuk lagi untuk lanjut`:''}</span></div>`;
-  if(m.type==='mosaic')return `<div class="play-tools">${btn('peek','','🔍 Perbesar contoh','secondary')}</div>`;
-  if(m.type==='music')return `<div class="sound-playground"><b>🎵 Coba bunyi</b><div>${['0','1','2','3'].map(v=>btn('audition',v,`${noteIcon(v)} <small>${commandName(v)}</small>`,'sound-pad')).join('')}</div></div>`;
+  if(m.type==='detective')return `<div class="play-tools">${btn('crossMode','',Pictures.caption(state.crossMode?'🔎 Pilih jawaban':'✏️ Coret pilihan'),'secondary', 'Ganti mode mencoret')}<span>${state.crossMode?'Ketuk untuk mencoret.':''}</span></div>`;
+  if(m.type==='packing')return `<div class="play-tools">${m.targets.map((_,b)=>btn('countDots',b,`${Pictures.inline("👆")} Hitung tas ${b+1}`,'secondary')).join('')}<span id="countingDots" role="status">${state.dotCount?`Tas ${(state.countBag||0)+1}: titik ke-${state.dotCount} · ketuk lagi untuk lanjut`:''}</span></div>`;
+  if(m.type==='mosaic')return `<div class="play-tools">${btn('peek','',Pictures.inline('🔎')+' Perbesar contoh','secondary')}</div>`;
+  if(m.type==='music')return `<div class="sound-playground"><b>${Pictures.inline("🎵")} Coba bunyi</b><div>${['0','1','2','3'].map(v=>btn('audition',v,`${noteIcon(v)} <small>${commandName(v)}</small>`,'sound-pad')).join('')}</div></div>`;
   return '';
 }
 function decoratePlay() {
@@ -88,7 +91,7 @@ function playfulAction(a,v) {
   if(a==='crossMode'){state.crossMode=!state.crossMode;renderGame();setStatus(state.crossMode?'Ketuk gambar yang menurutmu tidak cocok. Ketuk lagi kalau berubah pikiran.':'Sekarang ketuk satu gambar untuk jawabanmu.');return true;}
   if(a==='suspect'&&state.crossMode){state.crossed??=[];const i=state.crossed.indexOf(+v);if(i>=0)state.crossed.splice(i,1);else state.crossed.push(+v);if(state.answer===+v)state.answer=null;renderGame();animatePlay(`[data-action="suspect"][data-value="${v}"]`);return true;}
   if(a==='countDots'){const b=+(v||0);if(state.countBag!==b)state.dotCount=0;state.countBag=b;const total=m.cards.reduce((s,c,i)=>s+(state.answer[i]===b?c.value:0),0);state.dotCount=total?((state.dotCount||0)%total)+1:0;$('#countingDots').textContent=total?`Tas ${b+1}: ${'● '.repeat(state.dotCount)} ${state.dotCount}${state.dotCount===total?' · Semua titik di tas ini sudah dihitung!':''}`:'Tas masih kosong. Masukkan satu bekal dulu, ya.';speak(total?String(state.dotCount):'Tas masih kosong.');animatePlay(`[data-action="bag"][data-value="${b}"]`);return true;}
-  if(a==='peek'){showDialog(`<div class="peek-picture"><h2>🔍 Lihat baik-baik, yuk!</h2><img src="${pictureURI()}" alt="Contoh gambar utuh"><p>Cari langit, sudut, dan garis yang menyambung.</p><button class="primary" data-action="close">Aku mau menyusun! 🧩</button></div>`);return true;}
+  if(a==='peek'){showDialog(`<div class="peek-picture"><h2>${Pictures.inline("🔎")} Lihat baik-baik, yuk!</h2><img src="${pictureURI()}" alt="Contoh gambar utuh"><p>Cari langit, sudut, dan garis yang menyambung.</p><button class="primary" data-action="close">Aku mau menyusun! ${Pictures.inline("🧩")}</button></div>`);return true;}
   if(a==='audition'){sound=true;updateSound();playNote(v);animatePlay(`[data-action="audition"][data-value="${v}"]`);setStatus(`${commandName(v)}! Coba ketuk alat musik yang lain. 🎶`);return true;}
   return false;
 }

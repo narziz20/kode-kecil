@@ -1,6 +1,6 @@
-# Kode Kecil — 1.000 Petualangan Logika
+# Kode Kecil — 1.385 Petualangan Logika
 
-Game web ringan berbahasa Indonesia untuk anak usia 6 tahun bersama pendamping. **10 jenis game × 20 tema × 5 tingkat = 1.000 misi.** Misi dibangkitkan secara deterministik dengan aturan dan susunan yang berbeda. Ini kumpulan latihan terstruktur, bukan 1.000 kurikulum unik.
+Permainan logika berbahasa Indonesia untuk anak usia 6 tahun ke atas bersama pendamping. Pilih satu dari **16 permainan** dan mulai dari level pertama. Setiap kemenangan membuka level berikutnya di permainan yang sama. Bimo bisa diajak tos, kartu bisa diseret atau diketuk, dan setiap misi punya petunjuk suara serta visual.
 
 ## Langsung main
 
@@ -14,11 +14,11 @@ python3 -m http.server 4173 --directory dist
 
 Lalu buka http://localhost:4173. Progres berbasis alamat browser: versi file, localhost, dan hosting merupakan penyimpanan yang berbeda. Gunakan cadangan/impor progres untuk memindahkannya.
 
-## Sepuluh jenis permainan
+## Enam belas permainan
 
 | Permainan | Tantangan |
 | --- | --- |
-| Pasangan Rahasia | Ingat letak kartu; cocokkan gambar **dan** warna, 3 sampai 8 pasang. |
+| Pasangan Rahasia | Ingat letak kartu; cocokkan gambar **dan** warna, 3 sampai 12 pasang. |
 | Rumah yang Cocok | Kelompokkan berdasarkan warna, jenis, kombinasi atribut, hingga aturan DAN/ATAU/BUKAN. |
 | Kereta Pola | Lengkapi pola AB, ABC, AAB, ABAC, hingga siklus gambar dan warna yang berbeda. |
 | Studio Puzzle | Tukar potongan untuk menyusun gambar, dari 2×2 sampai 4×4. |
@@ -28,53 +28,50 @@ Lalu buka http://localhost:4173. Progres berbasis alamat browser: versi file, lo
 | Orkestra Kode | Susun irama visual, ringkas dengan pengulangan, buat dan panggil fungsi/jurus. |
 | Detektif Cilik | Gabungkan petunjuk positif/negatif, ukuran, warna, jenis, dan atribut bintang. |
 | Bekal Seimbang | Cari kombinasi nilai titik untuk satu atau dua tas, dengan batas jumlah barang di tingkat terakhir. |
+| Sebab Akibat | Pilih gambar yang menjawab situasi sehari-hari, satu pertanyaan setiap kali. |
+| Urutan Cerita | Susun langkah kegiatan sehari-hari dari awal hingga akhir. |
+| Detektif Kode | Temukan dan perbaiki langkah yang tertukar. |
+| Piksel Ajaib | Tiru 100 gambar unik di papan dari 6×6 sampai 14×14 kotak. |
+| Aliran Air | Putar pipa dan hubungkan tangki ke satu hingga tiga tanaman di papan dari 4×4 sampai 7×7. |
+| Lampu Ajaib | Nyalakan tiga hingga tujuh bintang memakai sakelar yang bisa memengaruhi beberapa lampu sekaligus. |
 
 20 tema mencakup safari, laut, dinosaurus, peternakan, angkasa, hewan peliharaan, kutub, buah, kendaraan, hutan, bunga, robot, musik, cuaca, dongeng, dapur, olahraga, seni, pantai, dan kebun serangga.
 
 ## Jenjang dan sesi
 
-- Tingkat 1, misi 1–200: Kenalan. Pilihan sedikit, petunjuk singkat.
-- Tingkat 2, misi 201–400: Mencoba. Lebih banyak pilihan dan pengulangan sederhana.
-- Tingkat 3, misi 401–600: Merancang. Gabungan atribut dan puzzle lebih besar.
-- Tingkat 4, misi 601–800: Menalar. Kondisi, petunjuk negatif, fungsi, dan beberapa target.
-- Tingkat 5, misi 801–1.000: Berkreasi. Kombinasi aturan, kondisi dalam loop, dan batasan tambahan.
+Lima tingkat utama adalah Kenalan, Mencoba, Merancang, Menalar, dan Berkreasi. Sebab Akibat, Urutan Cerita, dan Detektif Kode masing-masing memiliki 15 level. Tiga belas permainan lain masing-masing memiliki 100 level utama, dengan 20 level per tingkat.
 
-Semua tingkat terbuka agar pendamping dapat menyesuaikan. Mulai dari tingkat 1; tingkat lanjut bukan kewajiban usia. Usulan sesi 5 menit benda nyata/gerak, 10 menit game, 5 menit refleksi. Boleh lebih singkat, berulang, atau dikembangkan menjadi permainan di luar layar. Tidak ada timer atau penalti karena salah.
+**Tantangan Jagoan** menambahkan level 101–110 untuk empat permainan. Jelajah Bimo punya rute bercabang, Kereta Pola memakai rangkaian lebih panjang, Kebun Logika menyisakan lebih sedikit petunjuk, dan Pasangan Rahasia mencapai 12 pasang kartu. Totalnya 1.385 misi. ID 0–1144 tetap terhubung ke misi lama.
 
-Setiap misi memuat tujuan, rincian tantangan, aktivitas tanpa layar, pertanyaan refleksi, dan ide membuat versi sendiri. Lihat `PANDUAN-1000-MISI.md` untuk daftar lengkap, atau unduh/cetak panduan dari menu orang tua.
+Untuk sesi singkat, coba 5 menit bermain dengan benda nyata, 10 menit bermain bersama Bimo, dan 5 menit bercerita. Sesuaikan dengan anak. Tidak ada batas waktu atau penalti untuk jawaban yang belum tepat.
+
+Buka menu **Pendamping** untuk mengunduh panduan semua misi atau melihat saran kegiatan tanpa layar. `PANDUAN-1000-MISI.md` tetap tersedia sebagai arsip untuk 1.000 misi awal.
 
 ## Progres dan aksesibilitas
 
 Progres game baru memakai kunci `kode-kecil-v3` di localStorage. Menu orang tua dapat mengekspor cadangan JSON dan mengimpor dengan **menggabungkan**, bukan menghapus, progres yang sudah ada. Tidak meminta nama atau data anak, dan tidak mengirim progres ke server. Saat penyimpanan browser diblokir, unduh cadangan sebelum menutup.
 
-Tombol besar, petunjuk singkat, tanda bentuk pada warna, dan dukungan pengurangan gerakan. Suara petunjuk menggunakan Web Speech API jika tersedia; irama memakai Web Audio. Seluruh game baru dapat berjalan offline tanpa suara dan tanpa font/aset eksternal. Tampilan emoji mengikuti perangkat.
+Tombol besar, petunjuk singkat, tanda bentuk pada warna, dan dukungan pengurangan gerakan. Suara petunjuk menggunakan Web Speech API jika tersedia; irama memakai Web Audio. Seluruh game baru dapat berjalan offline tanpa suara dan tanpa font/aset eksternal. Ilustrasi permainan, ikon petunjuk, dan latar memakai SVG lokal. Font Fredoka disertakan bersama lisensi SIL Open Font License di `dist/fredoka-license.txt`.
 
-40 misi lama dan progresnya tetap tersedia melalui `classic/index.html` dari menu orang tua. File satu-berkas yang dipindahkan sendiri tetap menjalankan 1.000 misi, tetapi tautan versi lama memerlukan folder `classic` dari ZIP.
+40 misi lama dan progresnya tetap tersedia melalui `classic/index.html` dari menu orang tua. File satu-berkas yang dipindahkan sendiri tetap menjalankan 1.385 misi, tetapi tautan versi lama memerlukan folder `classic` dari ZIP.
 
 ## Struktur sumber dan pemeriksaan
 
-- `dist/engine.js`: 10 pembangkit aktivitas, aturan, solver, validasi, dan ringkasan misi.
-- `dist/app.js`: UI, instruksi visual, interaksi, animasi, progres, suara, dan panduan.
-- `dist/interactions.js`: panduan Bimo, drag-and-drop mouse/pena/sentuhan, tujuan menyala, dan pengurutan kartu kode.
-- `dist/playful.js`: reaksi Bimo, bantuan berdasarkan percobaan anak, pertanyaan bertahap, dan alat bermain tambahan.
-- `dist/style.css`: tampilan responsif untuk HP/tablet/desktop.
-- `test.cjs`: pemeriksaan 1.000 misi (solusi, konsistensi, keunikan, jawaban keliru, dan konsep wajib).
-- `test-classic.cjs`: pemeriksaan 40 misi lama.
+- `dist/engine.js`, `dist/lessons.js` dan `dist/pixel.js` mengatur 1.145 misi awal.
+- `dist/flow.js`, `dist/lights.js` dan `dist/advanced.js` menambahkan 240 misi berikutnya.
+- `dist/art.js` dan `dist/pictures.js` menyediakan maskot, ikon, 80 objek tema, dan ilustrasi aktivitas dari modul SVG lokal.
+- `dist/journey.js` mengatur kategori Logika, Koding, Kreasi dan Favorit. Favorit tersimpan di browser dengan kunci `kode-kecil-favorites`.
+- `dist/app.js`, `dist/interactions.js` dan `dist/playful.js` mengatur permainan, bantuan, suara dan progres.
+- `dist/index.html` menentukan urutan modul untuk versi web dan versi satu berkas.
+
+Jalankan semua tes dari direktori proyek, lalu bangun ulang kedua paket offline.
 
 ```sh
-node test.cjs
-node test-classic.cjs
-node test-interactions.cjs
-node test-voice.cjs
-node test-themes.cjs
-node test-motion.cjs
-node test-variety.cjs
+for test_file in test*.cjs; do node "$test_file" || exit 1; done
 python3 scripts/build-offline.py
 ```
 
-Alur berhasil untuk semua 10 jenis permainan, kondisi dalam pengulangan, fungsi, reset saat kartu terbuka, dan persistensi progres telah diperiksa di browser. Semua 1.000 misi diperiksa oleh tes aturan; tidak semuanya dimainkan manual satu per satu.
-
-Versi ini tersedia lokal. Publikasi eksternal belum dilakukan.
+Tes mencakup solusi, keunikan tantangan, tampilan SVG, interaksi, pembukaan level dan kompatibilitas progres. Tes terpisah memeriksa 40 misi klasik.
 
 ## Interaksi untuk anak
 
@@ -110,7 +107,7 @@ Pengujian mencakup popup setelah pemeriksaan, bantuan lanjutan di dialog, kembal
 
 Semua 20 dunia memakai palet dan ilustrasi lingkungan sendiri. Safari menampilkan gerbang kebun binatang, pagar, pohon, dan hewan; Laut Ajaib memakai lapisan biru laut, berkas cahaya, gelembung, ikan, dan karang. Dunia lain memiliki lingkungan yang sesuai: lembah purba, peternakan, planet, kota hewan, es kutub, kios buah, jalan kota, hutan, bunga, kota robot, panggung musik, pelangi, istana, dapur, lapangan, studio seni, dan pantai.
 
-Tema aktif saat membuka dunia maupun langsung membuka misi, bertahan ketika mencoba ulang/berpindah permainan dalam dunia itu, dan kembali netral saat membuka peta. `dist/world-themes.js` menyimpan palet dan ilustrasi SVG lokal. Ilustrasi tetap tersedia offline; tidak memuat gambar eksternal. Latar dekoratif tidak bisa diklik dan tidak dibacakan pembaca layar. Area soal memakai permukaan terang, warna kartu jawaban tetap sama, dan animasi mengikuti pengaturan reduced motion.
+Tema mengikuti misi yang dibuka. Beberapa permainan memakai latar khusus agar papan tetap mudah dibaca. Menu utama kembali ke latar taman Bimo. `dist/world-themes.js` menyimpan palet dan ilustrasi SVG lokal. Ilustrasi tetap tersedia offline; tidak memuat gambar eksternal. Latar dekoratif tidak bisa diklik dan tidak dibacakan pembaca layar. Area soal memakai permukaan terang, warna kartu jawaban tetap sama, dan animasi mengikuti pengaturan reduced motion.
 
 Tes memeriksa cakupan 20 dunia, ilustrasi berbeda, pergantian/pembersihan tema, tema pada seluruh 1.000 misi, serta kontras teks putih tombol utama minimal 4,5:1. Tema safari dan laut serta popup pada layar 390 piksel diperiksa di browser.
 
@@ -122,17 +119,17 @@ Potongan puzzle dan kartu perintah bergeser dari posisi sebelumnya. Bimo melangk
 
 ## Menu permainan dan jalur level
 
-Menu utama berisi 13 kartu permainan besar dengan progres bintang masing-masing. Setiap pilihan membuka hanya level permainan itu. Sepuluh permainan awal memiliki 100 level (20 tema per tingkat); tiga tambahan memiliki masing-masing 15 level: Sebab Akibat, Urutan Cerita, dan Detektif Kode. Dengan tambahan Piksel Ajaib, total 1.145 misi.
+Menu menampilkan progres tiap permainan. Ketuk hati untuk menandai favorit. Pilih kategori atau gunakan Main acak untuk mencoba salah satu permainan di kategori itu. Setelah mengumpulkan bintang, Lanjut main membuka level berikutnya yang belum selesai di jalur terakhir jika masih ada.
 
 Level dibuka berurutan setelah berhasil; tombol lanjut tetap berada di jenis yang sama. Level selesai bisa diulang tanpa menambah bintang ganda. ID 1.000 misi lama tetap sama dan cadangan versi 3 tetap bisa diimpor. Progres lama yang melompati level tetap tersimpan dan bisa diulang; isi level yang terlewati untuk melanjutkan jalur. `journey.js` mengatur navigasi dan pembukaan level, `lessons.js` berisi permainan baru. Urutan Cerita dan Detektif Kode mendukung seret atau ketuk dua kartu untuk bertukar tempat.
 
 ## UI ringkas
 
-Sidebar desktop berisi identitas Bimo, total bintang, dan navigasi; di ponsel berubah menjadi bilah atas. Soal menonjolkan gambar dan instruksi satu baris, dengan cara main serta panduan pendamping dilipat. Sebab Akibat menampilkan satu pertanyaan sekaligus dan langsung memeriksa pilihan; jawaban keliru tetap mempertahankan pertanyaan. Animasi mengambang, pantulan tombol, dan perayaan mengikuti prefers-reduced-motion.
+Bilah atas menampilkan Bimo, total bintang, tombol suara, dan menu pendamping. Soal menonjolkan gambar dan instruksi satu baris, dengan cara main serta panduan pendamping dilipat. Sebab Akibat menampilkan satu pertanyaan sekaligus dan langsung memeriksa pilihan; jawaban keliru tetap mempertahankan pertanyaan. Animasi mengambang, pantulan tombol, dan perayaan mengikuti prefers-reduced-motion.
 
 ## Variasi tantangan dan UI seluruh permainan
 
-Ketiga belas permainan memakai area bermain ringkas, kartu besar, panel putih, tombol timbul, dan bantuan terlipat. Petunjuk detektif serta urutan mesin memakai simbol visual.
+Keenam belas permainan memakai area bermain ringkas, kartu besar, panel putih, tombol timbul, dan bantuan terlipat. Petunjuk detektif serta urutan mesin memakai simbol visual.
 
 Generator memeriksa isi tantangan tanpa memakai ID, nama tema, atau label tingkat sebagai pembeda. Kandidat yang identik dibuat ulang dengan seed deterministik; level tetap sama saat dimainkan ulang. Irama awal memakai tiga bunyi dari empat instrumen, dan posisi awal rute dapat bervariasi. Cerita baru mencakup 30 cerita berbeda, sedangkan Sebab Akibat memakai 15 situasi dengan rangkaian soal bertambah. Nomor misi serta bintang lama tetap dipertahankan; beberapa isi level yang sebelumnya duplikat diperbarui. `node test-variety.cjs` memeriksa keunikan 1.045 tantangan, solusi, kestabilan saat membuka level dalam urutan berbeda, serta isolasi cache.
 
@@ -141,6 +138,6 @@ Generator memeriksa isi tantangan tanpa memakai ID, nama tema, atau label tingka
 
 Permainan ke-14 memiliki 100 gambar unik, dibagi menjadi lima tingkat berisi 20 gambar. Papan bertambah dari 6×6, 8×8, 10×10, 12×12 hingga 14×14. Mulai dari benda sederhana (apel, payung, balon), lalu hewan dengan ciri khas, hingga dinosaurus, kendaraan, dan pemandangan. Jumlah warna bervariasi sesuai objek, dengan palet lebih kaya di tingkat akhir. ID 15 gambar awal dipertahankan agar bintang lama tetap tersimpan.
 
-Pilih warna lalu ketuk atau usap papan untuk meniru contoh. Nomor warna membantu membedakan warna; latar berpola kotak berarti kosong. Penghapus mengosongkan kotak, Urungkan membatalkan satu sapuan, dan Ulang membersihkan papan. Petunjuk mengarahkan ke baris/kotak yang perlu dibandingkan, tanpa mengecat jawaban. Level berikutnya terbuka sesudah berhasil. ID 0–1044 dan progres lama tetap berlaku; gambar baru memakai ID 1045–1059.
+Pilih warna lalu ketuk atau usap papan untuk meniru contoh. Nomor warna membantu membedakan warna; latar berpola kotak berarti kosong. Penghapus mengosongkan kotak, Urungkan membatalkan satu sapuan, dan Ulang membersihkan papan. Petunjuk mengarahkan ke baris/kotak yang perlu dibandingkan, tanpa mengecat jawaban. Level berikutnya terbuka sesudah berhasil. ID 0–1044 dan progres lama tetap berlaku; gambar piksel memakai ID 1045–1144.
 
 `dist/pixel-data.js` menyimpan 100 gambar; `dist/pixel.js` mengatur misi dan interaksi. `node test-pixel.cjs` memeriksa keunikan siluet, ukuran papan, jumlah warna, dan solusi. `node test-interactions.cjs` juga memeriksa penghapus, urungkan, reset, petunjuk, pembukaan level, dan bintang tanpa duplikasi. Uji browser mencakup sapuan, urungkan, dan penyelesaian level.

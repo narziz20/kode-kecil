@@ -1,0 +1,75 @@
+/* The pipe ends meet at tile boundaries. Keep the frame, never the grid, padded. */
+body:has(.game-flow){background:#ebfaf4!important}
+.flow-garden{
+  width:min(100%,clamp(360px,55vh,520px));
+  margin-inline:auto;
+}
+.flow-grid{
+  display:grid;
+  grid-template-columns:repeat(var(--flow-n),minmax(0,1fr));
+  background:#b0e3ab;
+  border:5px solid #fff;
+  border-radius:28px;
+  box-shadow:0 5px 0 #6bba9d,0 12px 20px #15635224;
+  padding:clamp(5px,1.15vw,13px);
+}
+.flow-grid>*,.flow-grid button.flow-turn{
+  display:grid;
+  place-items:center;
+  position:relative;
+  padding:0;
+  background:transparent;
+  border:0;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  aspect-ratio:1;
+  box-shadow:none;
+  touch-action:manipulation;
+}
+.flow-grid svg{display:block;width:100%;height:100%;pointer-events:none;overflow:visible}
+.flow-turn::before{
+  content:"";position:absolute;inset:1.4%;border-radius:17%;
+  background:#fffdf2;box-shadow:inset 0 -4px #b9d5c2;
+  transition:background-color .2s;
+}
+.flow-grid .flow-turn.flow-wet::before{background:#e7fbff;box-shadow:inset 0 -4px #93d2da}
+.flow-grid .flow-turn:is(:hover,:focus-visible)::before{background:#fff4c0}
+.flow-grid .flow-turn:focus-visible{z-index:2;outline-offset:-3px;border-radius:15%;outline-color:#8761f7}
+.flow-grid .flow-turn:active:not(:disabled){transform:scale(.94)}
+.flow-turn svg{position:relative}
+.flow-spin svg{animation:flow-rotate .24s cubic-bezier(.22,.9,.36,1.26)}
+.flow-stream{animation:flow-rush 1s linear infinite}
+.flow-fill::before{animation:flow-wash .2s var(--flow-delay) linear backwards}
+.flow-bubble{animation:flow-bob 1.8s ease-in-out infinite}
+.flow-bloom .flow-flower{transform-origin:50px 22px;animation:flow-grow .5s var(--flow-delay) cubic-bezier(.25,1.65,.5,1) backwards}
+.flow-cue::after{
+  content:'↻';position:absolute;top:1%;right:1%;color:white;
+  background:#7856ec;border:2px solid #fff;border-radius:50%;
+  width:35%;aspect-ratio:1;display:grid;place-items:center;
+  font:900 clamp(17px,2.6vw,28px)/1 system-ui;
+  box-shadow:0 3px 0 #5c3db9;animation:flow-wiggle 1.7s ease-in-out infinite;
+}
+.flow-meter{
+  display:flex;gap:9px;justify-content:center;align-items:center;
+  margin:20px auto 0;padding:5px 18px 5px 11px;
+  color:#325772;background:white;box-shadow:0 3px #d0e7e1;
+  font-size:clamp(14px,1.75vw,18px);font-weight:760;
+  border-radius:50px;width:fit-content;
+}
+.flow-meter strong{font-size:1.2em;white-space:nowrap}
+.flow-meter svg{width:36px;height:36px;flex:none}
+.flow-meter.flow-done{background:#c8f9d4;color:#165637;box-shadow:0 3px #8bd3a8}
+@keyframes flow-rotate{from{transform:rotate(-90deg) scale(.92)}to{transform:rotate(0)}}
+@keyframes flow-rush{to{stroke-dashoffset:-33}}
+@keyframes flow-bob{50%{transform:translateY(-6px)}}
+@keyframes flow-wash{from{background:#fffdf2}}
+@keyframes flow-grow{from{scale:0}to{scale:1}}
+@keyframes flow-wiggle{0%,60%,100%{transform:rotate(0)}20%{transform:rotate(28deg)}40%{transform:rotate(-12deg)}}
+@media(max-width:500px){
+  .flow-grid{padding:5px;border-width:3px;border-radius:18px}
+  .flow-garden{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .flow-grid *,.flow-grid *::before,.flow-grid *::after{animation:none!important;transition:none!important}
+}
