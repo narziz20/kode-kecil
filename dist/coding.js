@@ -4,18 +4,20 @@
 const Coding = (() => {
   const games = [
     [1385, DanceGame], [1435, CafeGame], [1485, RocketGame], [1535, PotionGame],
-    [1585, PicnicGame]
-  ];
-  const perGame = 50;
-  const total = games.at(-1)[0] + perGame;
-  const byType = new Map(games.map(([first, game]) => [game.type.id,{first, game}]));
+    [1585, PicnicGame, 100]
+  ].map(([first,game,count=50])=>({first,game,count}));
+  const total = games.at(-1).first + games.at(-1).count;
+  const byType = new Map(games.map(entry=>[entry.game.type.id,entry]));
   const get = type => byType.get(type)?.game;
-  const ids = type => KK.range(perGame).map(i => byType.get(type).first + i);
+  const ids = type => {
+    const {first,count}=byType.get(type);
+    return KK.range(count).map(i=>first+i);
+  };
   const base = {make:KK.make, solution:KK.solution, validate:KK.validate, describe:KK.describe};
-  for(const [,game] of games) KK.types.push(game.type);
+  for(const {game} of games) KK.types.push(game.type);
   KK.make = id => {
-    const entry = Number.isInteger(id) && games.find(([first]) => id >= first && id < first + perGame);
-    return entry ? entry[1].make(id) : base.make(id);
+    const entry = Number.isInteger(id) && games.find(({first,count}) => id >= first && id < first+count);
+    return entry ? entry.game.make(id) : base.make(id);
   };
   for (const method of ['solution','validate','describe']) {
     KK[method] = (mission,...args) => (get(mission.type) || base)[method](mission,...args);
@@ -64,6 +66,6 @@ const Coding = (() => {
     if (game.validate(mission,s.answer)) win();
     else showThinking(true);
   }
-  const guides = key => Object.fromEntries(games.map(([,game])=>[game.type.id,game[key]]));
+  const guides = key => Object.fromEntries(games.map(({game})=>[game.type.id,game[key]]));
   return {get,ids,run,render,total,guides};
 })();

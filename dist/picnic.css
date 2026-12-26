@@ -191,3 +191,96 @@ body:has(.game-picnic) .game-actions{margin-top:23px}
 @media(prefers-reduced-motion:reduce){
   .picnic-game *,.picnic-game *::before,.picnic-game *::after{animation:none!important;transition:none!important}
 }
+
+/* Rivers occupy a whole strip. Only the small add marker sits above the water. */
+.picnic-landform{position:absolute;inset:0;overflow:hidden}
+.picnic-river .picnic-landform svg g[fill="none"]{animation:picnic-ripples 3s ease-in-out infinite}
+.picnic-cell:is(.picnic-river,.picnic-mountain) .picnic-slot{
+  inset:30%;border:2px solid #fff;border-radius:50%;background:#1567a7bb;box-shadow:0 2px 0 #113d673b
+}
+.picnic-cell.picnic-mountain .picnic-slot{inset:56% 3% 4% 57%;background:#6551b3}
+.picnic-cell:is(.picnic-river,.picnic-mountain) .picnic-slot svg{width:86%;height:86%;color:white}
+.picnic-map .picnic-cell:is(.picnic-eligible,.drop-ready) .picnic-slot,
+.picnic-map .picnic-cell[aria-pressed=true] .picnic-slot{
+  background:#6744cf;border:2px solid white;box-shadow:0 0 0 2px #5539a5;animation:picnic-pop .23s ease-out
+}
+.picnic-map .picnic-cell:is(.picnic-eligible,.drop-ready,[aria-pressed=true]) .picnic-slot svg{color:white}
+.picnic-cell.picnic-river.drag-ghost .picnic-landform{display:none}
+.picnic-cell.picnic-river.drag-ghost{background:#cdf2ff}
+.picnic-map .picnic-eligible.picnic-paved{outline:2px dashed #7652d5;outline-offset:-2px}
+.picnic-map .picnic-signal:disabled{opacity:1}
+.picnic-beacon{
+  position:absolute;inset:0;display:grid;place-items:center;
+  filter:drop-shadow(0 1.5px 1px #1d264d4d)
+}
+.picnic-beacon .picnic-light{position:absolute;width:64%;height:64%;right:0;top:1%}
+.picnic-signal[data-ports="5"] .picnic-light{right:-8%;top:17%}
+.picnic-signal[data-ports="3"] .picnic-light,.picnic-signal[data-ports="6"] .picnic-light{right:auto;left:-8%}
+.picnic-signal[data-ports="3"] .picnic-light,.picnic-signal[data-ports="9"] .picnic-light{top:35%}
+.picnic-beacon b{
+  position:absolute;left:3%;bottom:3%;width:32%;aspect-ratio:1;display:grid;place-items:center;
+  color:#36316e;background:#fff;border-radius:50%;box-shadow:0 2px 0 #423a762b;
+  font:700 clamp(12px,1.6vw,16px)/1 var(--round)
+}
+.picnic-signal[data-ports="3"] .picnic-beacon b{top:2%;bottom:auto}
+.picnic-signal[data-ports="6"] .picnic-beacon b{left:auto;right:2%;top:2%;bottom:auto}
+.picnic-signal[aria-pressed=false] .picnic-light{animation:picnic-wait 2s infinite}
+.picnic-signal:focus-visible .picnic-light,.picnic-signal:hover .picnic-light{scale:1.12}
+.picnic-switchboard{margin:15px auto 0;color:#4c4378;font-size:14px;line-height:1.2}
+.picnic-switchboard>div{
+  display:flex;position:relative;gap:10px;align-items:center;justify-content:center;
+  width:max-content;margin:auto;isolation:isolate
+}
+.picnic-linked>div::before{content:"";position:absolute;inset:43% 6% 37%;background:#ac96ed;z-index:-1}
+.picnic-switchboard>span{display:block;margin-top:8px}
+.picnic-switch{
+  display:flex;align-items:center;justify-content:center;gap:1px;min-height:44px;min-width:52px;
+  font:700 18px/1 var(--round);color:#793742;background:#fff1f1;padding:3px 7px 3px 2px;
+  border:2px solid #ffaeaa;border-radius:13px;box-shadow:0 3px #f29e96
+}
+.picnic-switch[aria-pressed=true]{background:#e0f9e9;color:#21644c;box-shadow:0 3px #76bc96;border-color:#96dab3}
+.picnic-switch:disabled{opacity:1}
+.picnic-switch:focus-visible,.picnic-switch:hover:not(:disabled){outline:3px solid #8966dc;outline-offset:2px}
+.picnic-light,.picnic-light svg{display:block;width:100%;height:100%;pointer-events:none}
+.picnic-switch .picnic-light{width:32px;height:32px}
+.picnic-expedition{padding:15px 14px 17px}
+.picnic-expedition .picnic-prompt{margin-bottom:13px}
+.picnic-expedition .picnic-pieces{display:flex;justify-content:center;gap:12px 8px;flex-wrap:wrap}
+.picnic-expedition .picnic-piece{flex:0 0 calc((100% - 16px) / 3);font-size:14px;padding:7px 0}
+.picnic-expedition .picnic-piece[data-value="bridge"]:not(:disabled){background:#dff6ff;color:#146493;border-color:#76cff0;box-shadow:0 4px #65afd0}
+.picnic-expedition .picnic-piece[data-value="bridge"] .picnic-sample{background:#5ed3fc}
+.picnic-expedition .picnic-piece[data-value="tunnel"]:not(:disabled){background:#eaeaff;color:#4b4086;border-color:#b2aaf1;box-shadow:0 4px #9188d9}
+.picnic-expedition .picnic-piece[data-value="tunnel"] .picnic-sample{background:#d7f1bb}
+.picnic-expedition .picnic-piece[aria-pressed=true]{outline:3px solid #6041ce;outline-offset:1px}
+.picnic-expedition .picnic-sample{width:clamp(52px,8dvh,70px)}
+.picnic-expedition .picnic-count{top:-4px;right:-4px;min-width:24px;height:24px;font-size:14px}
+@media(min-width:761px){
+  .picnic-layout:has(.picnic-expedition){grid-template-columns:minmax(0,var(--park-size)) minmax(300px,360px)}
+  .picnic-expedition .picnic-pieces:has(>:nth-child(4):last-child) .picnic-piece{flex-basis:40%}
+}
+@media(max-width:760px){
+  .picnic-expedition{padding:9px 10px 11px}
+  .picnic-expedition .picnic-prompt{margin-bottom:10px}
+  .picnic-expedition .picnic-prompt span{max-width:70%;text-align:right;font-size:13px}
+  .picnic-expedition .picnic-pieces{display:grid;grid-template-columns:repeat(var(--pieces),minmax(0,1fr));gap:6px}
+  .picnic-expedition .picnic-piece{font-size:clamp(10px,2.85vw,14px);letter-spacing:-.2px;gap:4px}
+  .picnic-expedition .picnic-sample{width:clamp(41px,12vw,64px)}
+  .picnic-expedition .picnic-count{height:20px;min-width:20px;font-size:12px;padding:0 2px}
+  .picnic-expedition .picnic-tools{margin-top:11px}
+  .picnic-switchboard{margin-top:12px;font-size:13px}
+  .picnic-switchboard:not(.picnic-linked){display:flex;align-items:center;justify-content:center;gap:9px}
+  .picnic-switchboard:not(.picnic-linked)>div{margin:0}
+  .picnic-switchboard:not(.picnic-linked)>span{margin:0;max-width:114px}
+  .picnic-switchboard>div{gap:8px}
+  .picnic-switch{min-width:45px;font-size:16px;padding-right:5px}
+  .picnic-switch .picnic-light{width:28px;height:28px}
+  .picnic-layout:has(.picnic-expedition) .picnic-frame{width:min(100%,412px)}
+  .picnic-beacon b{font-size:11px}
+}
+@media(max-width:376px){
+  .picnic-expedition .picnic-pieces:has(>:nth-child(5)){display:flex;gap:10px 6px}
+  .picnic-expedition .picnic-piece{padding:4px 0;font-size:11px}
+  .picnic-expedition .picnic-sample{width:35px}
+}
+@keyframes picnic-ripples{50%{opacity:.5;transform:translateY(3px)}}
+@keyframes picnic-wait{50%{filter:drop-shadow(0 0 3px #ff6a69)}}

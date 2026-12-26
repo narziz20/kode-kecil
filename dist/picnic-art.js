@@ -99,6 +99,68 @@ const PicnicArt = (() => {
   };
   const scene = kind => svg(scenes[kind] || '');
 
+  // Water and road masks describe their own direction. A bridge crossing a
+  // vertical river therefore uses the horizontal road drawing, and vice versa.
+  const along = (mask,body) => (mask & 15) === 5 ? body : `<g transform="rotate(90 50 50)">${body}</g>`;
+  function river(mask) {
+    return svg(along(mask,`<path d="M10-2V5C10 31 24 42 12 69Q10 80 10 95V102H90V95C90 67 74 61 86 32Q90 22 90 5V-2" fill="#ffeaa7" stroke="#7dc569" stroke-width="3"/>
+      <path d="M16-2V6C16 32 30 41 18 70Q16 81 16 95V102H84V95C84 70 68 60 80 31Q84 21 84 4V-2" fill="#32dce6"/>
+      <path d="M21-2V6C21 29 37 42 23 71Q21 83 21 95V102H79V95C79 72 63 61 75 29Q79 19 79 4V-2" fill="#28b7ec"/>
+      <path d="M39-2C39 28 55 42 41 71Q39 80 39 102H65C65 77 53 65 62 37Q65 23 65-2" fill="#28a6ea"/>
+      <g fill="none" stroke="#baffff" stroke-width="4">
+        <path d="M25 16Q33 23 41 16M57 39Q63 45 69 39M30 77Q38 84 46 77M58 90H65"/>
+        <path d="M47 57H53M61 21H66M34 37H38" opacity=".72"/>
+      </g>
+      <path d="M6 56L4 47M6 56L13 49M93 80L89 75M93 80L97 71" fill="none" stroke="#57b654" stroke-width="4"/>`));
+  }
+
+  // A short strip of asphalt at each end meets the standard road exactly.
+  const approach = `<path d="M18 0H82V100H18Z" fill="#bc9d72"/>
+    <path d="M19.5 0H80.5V100H19.5Z" fill="#fff1c5"/>
+    <path d="M24.5 0H75.5V100H24.5Z" fill="#475770"/>
+    <path d="M27 0H73V100H27Z" fill="#61738f"/>
+    <path d="M50 0V100" stroke="#fff6cd" stroke-width="4.4" stroke-dasharray="12 13" stroke-linecap="butt" stroke-dashoffset="-6.5"/>`;
+  function bridge(mask) {
+    const rail = `<rect x="14" y="8" width="10" height="84" rx="4" fill="#b46238" stroke="#773d2e" stroke-width="3"/>
+      <path d="M18 10V90" stroke="#ffcb77" stroke-width="3"/>
+      ${[12,50,88].map(y=>`<rect x="10" y="${y-7}" width="17" height="14" rx="4" fill="#f1994d" stroke="#783c2a" stroke-width="3"/><path d="M15 ${y-2}h6" stroke="#ffe5a1" stroke-width="3"/>`).join('')}`;
+    return svg(along(mask,`${approach}
+      <rect x="12" y="11" width="78" height="81" rx="7" fill="#1f5586" opacity=".35"/>
+      <rect x="19" y="7" width="62" height="86" rx="4" fill="#ffcc74" stroke="#924d30" stroke-width="4"/>
+      <path d="M24 22H76V36H24ZM24 50H76V64H24ZM24 78H76V91H24Z" fill="#f5a34e"/>
+      <path d="M24 22H76M24 36H76M24 50H76M24 64H76M24 78H76" stroke="#b66939" stroke-width="3"/>
+      <path d="M30 13H48M47 42H68M30 70H48" stroke="#ffecad" stroke-width="4"/>
+      ${rail}<g transform="translate(100) scale(-1 1)">${rail}</g>`));
+  }
+
+  const peak = `<path d="M5 81L26 37Q31 29 37 39L42 45L57 16Q63 6 70 19L96 81Q98 89 88 89H13Q2 89 5 81Z" fill="#8075bd" stroke="#494980" stroke-width="4"/>
+    <path d="M8 82L29 38Q31 35 35 40L43 53L59 17Q62 13 64 16L52 51L61 63L51 84Z" fill="#b7afe7"/>
+    <path d="M48 40L59 17Q63 10 68 20L78 43L67 37L60 45L55 38Z" fill="#fffef4"/>
+    <path d="M21 55L29 38Q31 35 35 40L41 51L33 48L29 54L26 50Z" fill="#f5fbff"/>
+    <path d="M5 82Q0 72 12 72Q22 60 32 76Q45 73 48 85Q51 74 65 77Q70 64 80 70Q93 63 97 82Q98 90 86 90H14Q5 90 5 82Z" fill="#7ad150" stroke="#328156" stroke-width="3"/>
+    <path d="M12 78Q19 68 25 77M75 77Q82 70 88 76" fill="none" stroke="#c6ee70" stroke-width="4"/>`;
+  const mountain = () => svg(peak);
+  function tunnel(mask) {
+    const portal = `<path d="M19 86V78C19 48 81 48 81 78V86Z" fill="#d7d2ec" stroke="#4d507a" stroke-width="4"/>
+      <path d="M27 86V80C27 58 73 58 73 80V86Z" fill="#1b1938" stroke="#55547b" stroke-width="3"/>
+      <path d="M50 56V63M26 64L31 69M74 64L69 69" stroke="#817eaa" stroke-width="3" fill="none"/>
+      <path d="M32 85L43 78H57L68 85Z" fill="#414562"/>
+      <path d="M50 83V87" stroke="#fff6cd" stroke-width="4"/>`;
+    const hill=(mask & 15)===5
+      ? '<path d="M4 50Q5 32 24 30L39 13Q48 6 59 15L85 28Q99 36 94 61Q90 77 77 83L49 87Q4 82 4 50Z" fill="#9388cf" stroke="#504887" stroke-width="4"/><path d="M9 49Q14 38 24 38L31 44L23 46L23 53L16 51L11 59Z" fill="#fffef4"/><path d="M63 49L78 31L86 44L81 49L75 45L73 51Z" fill="#c9c2f0"/>'
+      : `<g transform="translate(-4 -9) scale(1.08 1.13)">${peak}</g>`;
+    return svg(`${along(mask,approach)}${hill}
+      ${along(mask,`<g transform="translate(0 100) scale(1 -1)">${portal}</g>${portal}`)}`);
+  }
+  function light(green) {
+    return svg(`<rect x="20" y="3" width="60" height="94" rx="18" fill="#ffca44" stroke="#313352" stroke-width="5"/>
+      <rect x="25" y="8" width="50" height="84" rx="14" fill="#272745"/>
+      <circle cx="50" cy="30" r="19" fill="${green?'#653949':'#ff3f4f'}"/>
+      <circle cx="50" cy="70" r="19" fill="${green?'#15c779':'#2e5656'}"/>
+      ${green?'<path d="M39 70L47 78L61 62" fill="none" stroke="white" stroke-width="7"/>':
+        '<path d="M39 30H61" stroke="white" stroke-width="8"/>'}`);
+  }
+
   function toy() {
     return `<g stroke-linecap="round" stroke-linejoin="round">
       <path d="M22 100Q92 106 153 78" stroke="#fff1c5" stroke-width="24" fill="none"/>
@@ -121,5 +183,5 @@ const PicnicArt = (() => {
       <path d="M23 16Q24 26 33 27Q24 28 23 38Q22 28 13 27Q22 26 23 16" fill="#ffdb47" stroke="#e89b24" stroke-width="2"/>
     </g>`;
   }
-  return {road,car,scene,toy};
+  return {road,car,scene,toy,river,bridge,mountain,tunnel,light};
 })();

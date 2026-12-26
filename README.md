@@ -1,4 +1,4 @@
-# Kode Kecil — 1.635 Petualangan Logika
+# Kode Kecil — 1.685 Petualangan Logika
 
 Permainan logika berbahasa Indonesia untuk anak usia 6 tahun ke atas bersama pendamping. Masukkan nama panggilan, pilih teman hewan, lalu pilih satu dari **21 permainan** dan mulai dari level pertama. Setiap kemenangan membuka level berikutnya di permainan yang sama. Bimo bisa diajak tos, kartu bisa diseret atau diketuk, dan setiap misi punya petunjuk suara serta visual.
 
@@ -44,9 +44,9 @@ Lalu buka http://localhost:4173. Progres berbasis alamat browser: versi file, lo
 
 ## Jenjang dan sesi
 
-Lima tingkat utama adalah Kenalan, Mencoba, Merancang, Menalar, dan Berkreasi. Sebab Akibat, Urutan Cerita, dan Detektif Kode masing-masing memiliki 15 level. Jalan Piknik, Pesta Gerak, Kafe Si Koki, Roket Kembar, dan Lab Ramuan masing-masing memiliki 50 level, dengan 10 level per tingkat. Tiga belas permainan lain masing-masing memiliki 100 level utama, dengan 20 level per tingkat.
+Lima tingkat utama adalah Kenalan, Mencoba, Merancang, Menalar, dan Berkreasi. Sebab Akibat, Urutan Cerita, dan Detektif Kode masing-masing memiliki 15 level. Jalan Piknik memiliki 100 level dalam 10 bab. Pesta Gerak, Kafe Si Koki, Roket Kembar, dan Lab Ramuan masing-masing memiliki 50 level, dengan 10 level per tingkat. Tiga belas permainan lain masing-masing memiliki 100 level utama, dengan 20 level per tingkat.
 
-**Tantangan Jagoan** menambahkan level 101–110 untuk empat permainan. Jelajah Bimo punya rute bercabang, Kereta Pola memakai rangkaian lebih panjang, Kebun Logika menyisakan lebih sedikit petunjuk, dan Pasangan Rahasia mencapai 12 pasang kartu. Totalnya 1.635 misi. ID 0–1584 tetap terhubung ke misi lama.
+**Tantangan Jagoan** menambahkan level 101–110 untuk empat permainan. Jelajah Bimo punya rute bercabang, Kereta Pola memakai rangkaian lebih panjang, Kebun Logika menyisakan lebih sedikit petunjuk, dan Pasangan Rahasia mencapai 12 pasang kartu. Totalnya 1.685 misi. ID 0–1634 tetap terhubung ke misi lama.
 
 Untuk sesi singkat, coba 5 menit bermain dengan benda nyata, 10 menit bermain bersama Bimo, dan 5 menit bercerita. Sesuaikan dengan anak. Tidak ada batas waktu atau penalti untuk jawaban yang belum tepat.
 
@@ -62,13 +62,13 @@ Buka **Pendamping → Cadangkan progres** untuk menyimpan berkas JSON pemain yan
 
 Tombol besar, petunjuk singkat, tanda bentuk pada warna, dan dukungan pengurangan gerakan. Suara petunjuk menggunakan Web Speech API jika tersedia; irama memakai Web Audio. Seluruh game baru dapat berjalan offline tanpa suara dan tanpa font/aset eksternal. Ilustrasi permainan, ikon petunjuk, dan latar memakai SVG lokal. Font Fredoka disertakan bersama lisensi SIL Open Font License di `dist/fredoka-license.txt`.
 
-Buka 40 misi lama lewat menu Pendamping agar progres klasik mengikuti pemain yang dipilih. Bintang klasik dihitung terpisah dari 1.635 misi utama dan memiliki cadangan sendiri. Membuka `classic/index.html` langsung memakai progres klasik awal milik pemain pertama. File satu-berkas yang dipindahkan sendiri tetap menjalankan 1.635 misi, tetapi tautan versi lama memerlukan folder `classic` dari ZIP.
+Buka 40 misi lama lewat menu Pendamping agar progres klasik mengikuti pemain yang dipilih. Bintang klasik dihitung terpisah dari 1.685 misi utama dan memiliki cadangan sendiri. Membuka `classic/index.html` langsung memakai progres klasik awal milik pemain pertama. File satu-berkas yang dipindahkan sendiri tetap menjalankan 1.685 misi, tetapi tautan versi lama memerlukan folder `classic` dari ZIP.
 
 ## Struktur sumber dan pemeriksaan
 
 - `dist/engine.js`, `dist/lessons.js` dan `dist/pixel.js` mengatur 1.145 misi awal.
 - `dist/flow.js`, `dist/lights.js` dan `dist/advanced.js` menambahkan 240 misi berikutnya.
-- `dist/coding.js` menghubungkan 250 misi di `dance.js`, `cafe.js`, `rocket.js`, `potion.js` dan `picnic.js` dengan jalur level dan pemutar animasi.
+- `dist/coding.js` menghubungkan 300 misi di `dance.js`, `cafe.js`, `rocket.js`, `potion.js` dan `picnic.js` dengan jalur level dan pemutar animasi.
 - `dist/art.js` dan `dist/pictures.js` menyediakan maskot, ikon, 80 objek tema, dan ilustrasi aktivitas dari modul SVG lokal.
 - `dist/journey.js` mengatur kategori Logika, Koding, Kreasi dan Favorit.
 - `dist/players.js` dan `dist/players.css` mengatur pilihan profil, avatar, penyimpanan per pemain, dan cadangan. `node test-players.cjs` menguji perpindahan pemain, dua tab, migrasi, impor, dan kegagalan penyimpanan.
@@ -149,9 +149,17 @@ Generator memeriksa isi tantangan tanpa memakai ID, nama tema, atau label tingka
 
 Di menu **Koding**, pilih **Jalan Piknik**. Seret potongan jalan dari panel ke tanda tambah di peta. Bisa juga dengan mengetuk potongan dan petaknya. Ketuk jalan di peta untuk memutar, atau seret ke petak lain untuk memindahkan atau menukar posisi. **Hapus** mengembalikan satu potongan ke panel. **Batal** membatalkan perubahan terakhir.
 
-Peta tumbuh dari 3×3 hingga 6×6 petak. Mulai level 21, sambungkan jalan ke apel. Mulai level 31, sambungkan juga ke minuman. Tekan **Jalankan** agar mobil mengambil bekal dan menuju keranjang. Semua ujung jalan harus tersambung. Rute lain yang memenuhi syarat juga diterima, meski ada sisa potongan. Jika mobil berhenti, periksa kotak yang ditandai. Susunan tetap bisa diperbaiki.
+Peta tumbuh dari 3×3 hingga 7×7 petak. Mulai level 21, sambungkan jalan ke apel. Mulai level 31, sambungkan juga ke minuman. Tekan **Jalankan** agar mobil mengambil bekal dan menuju keranjang. Semua ujung jalan harus tersambung. Rute lain yang memenuhi syarat juga diterima, meski ada sisa potongan. Jika mobil berhenti, periksa kotak yang ditandai. Susunan tetap bisa diperbaiki.
 
-`dist/picnic-levels.js` menyimpan 50 peta dan aturan sambungan. `dist/picnic-art.js` menggambar mobil, potongan jalan, bekal, dan taman. `node test-picnic.cjs` memeriksa keunikan peta dan rute, jumlah potongan, serta solusi alternatif.
+| Level | Tantangan baru |
+| --- | --- |
+| 51–60 | Seret jembatan ke sungai. Putar hingga kedua ujungnya menyentuh daratan. |
+| 61–70 | Pasang terowongan pada setiap gunung. Sambungkan kedua pintu ke jalan. |
+| 71–80 | Ketuk lampu di peta atau di panel bernomor. Mobil berhenti di lampu merah. Tanda centang berarti boleh lewat. |
+| 81–90 | Gabungkan jembatan, terowongan, dan lampu dalam satu perjalanan. |
+| 91–100 | Atur hingga empat lampu berantai. Mengetuk lampu 2 juga mengubah lampu 1 dan 3. |
+
+Pemain yang sudah menamatkan 50 level lama bisa langsung melanjutkan ke level 51. `dist/picnic-levels.js` menyimpan 100 peta dan aturan sambungan. `dist/picnic-art.js` menggambar semua potongan dan rintangan. `node test-picnic.cjs` dan `node test-picnic-maps.cjs` memeriksa rute, solusi alternatif, pergerakan mobil, dan kombinasi lampu.
 
 ## Piksel Ajaib
 

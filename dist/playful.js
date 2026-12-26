@@ -49,7 +49,7 @@ function showThinking(isRetry=false, override='') {
   const n=state.clueStep||0;
   state.clueStep=Math.min(n+1,2);
   const diagnosis=message?{text:message,focus:['factory','route','music'].includes(m.type)?'.program':''}:diagnoseAttempt();
-  const question=m.type==='sort'&&!m.ruleText&&n>=2?'Pilih satu kartu. Warna atau gambar apa yang sama dengan rumahnya?':(thinkingQuestions[m.type]||[lessonClue(),lessonClue(),lessonClue()])[Math.min(n,2)];
+  const question=Coding.get(m.type)?.question?.(m,state,n) ?? (m.type==='sort'&&!m.ruleText&&n>=2?'Pilih satu kartu. Warna atau gambar apa yang sama dengan rumahnya?':(thinkingQuestions[m.type]||[lessonClue(),lessonClue(),lessonClue()])[Math.min(n,2)]);
   setStatus(`${popup?'Belum pas, tidak apa-apa. ':''}${diagnosis.text}`,'thinking',false);
   const buttons=`<div class="coach-actions"><button class="secondary" data-action="hint">${Pictures.inline("💡")} ${n<2?'Bantu sedikit lagi':'Baca petunjuk lagi'}</button><button class="secondary" data-action="coachListen">${Pictures.inline("🔊")} Dengarkan</button></div>`;
   if(popup){

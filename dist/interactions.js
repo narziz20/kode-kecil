@@ -20,7 +20,7 @@ const playGuides = {
   packing: ['Siapkan bekal petualangan!', '👀 Hitung titik di bekal', '✋ Seret bekal ke tas', '🎒 Cocokkan jumlah titiknya']
 };
 function childGuide() {
-  const [title, ...steps] = playGuides[m.type];
+  const [title, ...steps] = Coding.get(m.type)?.guide?.(m) ?? playGuides[m.type];
   return `<section class="bimo-guide" aria-label="Cara bermain"><button id="bimoBuddy" class="bimo-buddy" data-action="buddy" aria-label="Tos dengan Bimo"><span class="buddy-antenna" aria-hidden="true">✦</span><span class="buddy-face" aria-hidden="true"><i></i><i></i><span class="buddy-mouth"></span></span><small>Tos! ${Pictures.inline("✋")}</small></button><div><b>${title}</b><ol>${steps.map(s=>`<li>${Pictures.caption(s)}</li>`).join('')}</ol><small>${['memory','detective','cause','pixel','flow','lights'].includes(m.type)?'Pelan-pelan saja. Aku menemanimu!':m.type==='picnic'?'Bisa juga ketuk jalan, lalu ketuk kotak kosong.':Coding.get(m.type)?'Boleh juga ketuk kotak dulu, lalu pilih kartunya.':'Pegang kartu, geser, lalu lepaskan. Ketuk kartu dan tujuannya juga boleh.'}</small><details class="how-demo"><summary>${Pictures.inline("👀")} Tunjukkan caranya</summary><div class="demo-stage ${['memory','detective','cause','pixel','flow','lights'].includes(m.type)?'demo-tap':''}" aria-hidden="true"><span class="demo-hand">${Pictures.inline("👆")}</span><span class="demo-card">${m.type==='picnic'?PicnicArt.road(6):Pictures.caption(({dance:'🎵',cafe:'🧁',rocket:'🚀',potion:'💧',flow:'💧',lights:'⭐',pixel:'🎨',cause:'☂️',sequence:'🌱',debug:'🔧',memory:'🐾',detective:'🔎',route:'↑',music:'🥁',factory:'🎨',packing:'🍎',sort:'🦁',matrix:'🌼',pattern:'🐾',mosaic:'🧩'})[m.type])}</span><span class="demo-home">${m.type==='sort'?Pictures.inline('🏠'):m.type==='packing'?Pictures.inline('🎒'):'⬚'}</span></div><p>${['memory','detective','cause','pixel','flow','lights'].includes(m.type)?'Ketuk dan lihat apa yang berubah.':m.type==='picnic'?'Seret jalan ke kotak. Ketuk untuk memutar.':'Pegang satu kartu → geser ke tempatnya → lepaskan.'} Coba sendiri, yuk!</p></details></div></section>`;
 }
 function preparePlay() {
@@ -60,7 +60,9 @@ function scrollWhileDragging() {
   if(d.lastY>window.innerHeight-65)window.scrollBy(0,10);else if(d.lastY<65)window.scrollBy(0,-10);
   d.frame=requestAnimationFrame(scrollWhileDragging);
 }
-function compatibleDrop(kind, target, value=null) { if(!target)return false;if(kind==='sort'&&target.dataset.dropKind==='sort-slot')return value!==null&&Number.isInteger(+value)&&+target.dataset.value===+value&&state.answer[+value]>=0;return target.dataset.dropKind === (['command','reorder'].includes(kind)?'program':kind); }
+function compatibleDrop(kind, target, value=null) { if(!target)return false;
+  if(kind==='picnic')return m?.type===kind && target.dataset.dropKind===kind && PicnicGame.accepts(value,target.dataset.value);
+  if(kind==='sort'&&target.dataset.dropKind==='sort-slot')return value!==null&&Number.isInteger(+value)&&+target.dataset.value===+value&&state.answer[+value]>=0;return target.dataset.dropKind === (['command','reorder'].includes(kind)?'program':kind); }
 function applyDrop(kind, value, target, releaseRect=null) {
   if (!m || state.busy || !compatibleDrop(kind,target,value)) return false;
   const game=Coding.get(m.type);
@@ -123,7 +125,7 @@ document.addEventListener('pointerup',e=>{
   const moved=!!d.ghost,target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-kind]');
   const releaseRect=GameMotion.rect(d.ghost),valid=compatibleDrop(d.kind,target,d.value);
   cancelDrag(moved&&!valid);
-  if(moved){suppressClickUntil=Date.now()+400;if(d.epoch===epoch&&!applyDrop(d.kind,d.value,target,releaseRect))setStatus('Belum masuk. Coba lepas kartunya di kotak yang menyala, ya.');}
+  if(moved){suppressClickUntil=Date.now()+400;if(d.epoch===epoch&&!applyDrop(d.kind,d.value,target,releaseRect))setStatus(d.kind==='picnic'?'Coba lepas potongannya di kotak yang menyala.':'Belum masuk. Coba lepas kartunya di kotak yang menyala, ya.');}
 });
 document.addEventListener('pointercancel',()=>cancelDrag(true));
 document.addEventListener('lostpointercapture',cancelDrag);

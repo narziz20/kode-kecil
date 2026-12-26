@@ -26,7 +26,7 @@ for(let id=0;id<run('TOTAL_MISSIONS');id++){
     checkScreen(id);
   }
 }
-console.log('PASS: all 1,635 game screens and populated code editors use local artwork without unrendered captions.');
+console.log('PASS: all 1,685 game screens and populated code editors use local artwork without unrendered captions.');
 open(1);assert(drop('sort',0,'sort',1));assert.equal(run('state.answer[0]'),1);assert(drop('sort',0,'sort',0));assert.equal(run('state.answer[0]'),0);
 assert.equal(drop('sort',1,'packing',0),false);assert.equal(run('state.answer[1]'),-1);
 // Sorting keeps one visible copy per card and only accepts return to its original slot.
@@ -83,11 +83,18 @@ for(let world=0;world<20;world++){open(world*10+1);assert.equal(document.body.da
 run('progress={done:[],last:6}');
 const allIds=Array.from(run('E.types.flatMap(t=>pathIds(t.id))'));
 assert.equal(run('E.types.length'),21);
-assert.equal(run('TOTAL_MISSIONS'),1635);
-assert.deepEqual(allIds.sort((a,b)=>a-b),Array.from({length:1635},(_,i)=>i));
+assert.equal(run('TOTAL_MISSIONS'),1685);
+assert.deepEqual(allIds.sort((a,b)=>a-b),Array.from({length:1685},(_,i)=>i));
 assert.equal(run('cleanProgress({done:[0,1144,1384],last:1384}).last'),1384);
 assert.equal(run('cleanProgress({done:[1584,1585,1634],last:1634}).last'),1634);
-assert.throws(()=>run('cleanProgress({done:[1635],last:0})'));
+assert.equal(run('cleanProgress({done:[1635,1684],last:1684}).last'),1684);
+assert.throws(()=>run('cleanProgress({done:[1685],last:0})'));
+// Someone who completed the old picnic path should resume at level 51.
+run("progress=cleanProgress({done:pathIds('picnic').slice(0,50),last:1634})");
+assert.equal(run('next()'),1635);
+assert.equal(run('unlocked(1635)'),true);
+assert.equal(run('unlocked(1636)'),false);
+run('progress={done:[],last:6}');
 for(const type of run('E.types.map(t=>t.id)')){
  const ids=Array.from(run(`pathIds('${type}')`));assert.equal(run(`unlocked(${ids[0]})`),true);assert.equal(run(`unlocked(${ids[1]})`),false);
  open(ids[0]);run('win()');assert.equal(run(`unlocked(${ids[1]})`),true);assert.match(elements.get('#dialog').innerHTML,new RegExp(`data-value="${ids[1]}"`));const count=run('progress.done.length');run('win()');assert.equal(run('progress.done.length'),count);
@@ -111,17 +118,17 @@ ctx.setTimeout=f=>{f();return 0;};
   for (const type of ['dance','cafe','rocket','potion','picnic']) {
     run('dialog.close();progress={done:[],last:0};libraryGroup="code";home()');
     const ids=Array.from(run(`pathIds('${type}')`));
-    assert.equal(ids.length,50);
+    assert.equal(ids.length,type==='picnic'?100:50);
     assert.match(elements.get('#app').innerHTML,new RegExp(`data-action="journey" data-value="${type}"`));
     await press('journey',type);
-    assert.equal((elements.get('#app').innerHTML.match(/data-action="open"/g)||[]).length,51);
+    assert.equal((elements.get('#app').innerHTML.match(/data-action="open"/g)||[]).length,ids.length+1);
     assert.doesNotMatch(elements.get('#app').innerHTML,/undefined|NaN/);
     await press('open',ids[0]);
     for(const [i,id] of ids.entries()){
       const mission=run('m'),s=run('state'),solution=run('E.solution(m)');
       assert.equal(mission.id,id);
       assert.equal(run('E.validate(m,state.answer)'),false);
-      if(i<49)assert.equal(run('unlocked(m.id+1)'),false);
+      if(i<ids.length-1)assert.equal(run('unlocked(m.id+1)'),false);
       const empty=snapshot();
       await press('hint');
       assert.equal(snapshot(),empty);
@@ -163,6 +170,10 @@ ctx.setTimeout=f=>{f();return 0;};
         }
       }else if(type==='picnic'){
         let piece=0;
+        const {signals=[],links={}}=mission;
+        if(signals.length){
+          assert.equal((elements.get('#game').innerHTML.match(/data-action="picnicSignal"/g)||[]).length,signals.length);
+        }
         for(const [j,mask] of solution.entries()){
           if(!mask||mission.fixed[j])continue;
           const kind=run(`PicnicLevels.kind(${mask})`);
@@ -172,6 +183,26 @@ ctx.setTimeout=f=>{f();return 0;};
           if(mode===2){await press('picnicCell',j);await press('picnicPiece',kind);}
           for(let k=0;k<3&&s.answer[j]!==mask;k++)await press('picnicCell',j);
           assert.equal(s.answer[j],mask,'Road tile '+j+' on mission '+id);
+        }
+        if(signals.length){
+          // A complete route still needs green lights. Preserve every tile on retry.
+          const red=snapshot();
+          assert.equal(run('PicnicLevels.trace(m,state.answer).reason'),'red');
+          await press('check');
+          assert.equal(elements.get('#dialog').open,true);
+          assert.match(elements.get('#dialog').innerHTML,/lampu|merah/i);
+          assert.equal(run('progress.done.length'),i);
+          await press('tryAgain');
+          assert.equal(snapshot(),red);
+          const taps=run('PicnicLevels.switches(m,state.answer)');
+          assert(taps.length>0);
+          for(const index of taps){
+            const expected=Array.from(s.answer);
+            for(const j of [index,...(links[index]||[])])expected[j]^=64|128;
+            await press('picnicSignal',index);
+            assert.deepEqual(Array.from(s.answer),expected,'Signal group on mission '+id);
+          }
+          assert(signals.every(index=>s.answer[index]&128));
         }
       }else{
         for(const [j,v] of solution.entries()){
@@ -185,7 +216,7 @@ ctx.setTimeout=f=>{f();return 0;};
       assert.equal(run('state.busy'),false);
       assert.equal(run('progress.done.includes(m.id)'),true,'Unfinished mission '+id);
       assert.equal(run('progress.done.length'),i+1);
-      if(i<49){
+      if(i<ids.length-1){
         assert.equal(run('next()'),ids[i+1]);
         await press('next',ids[i+1]);
       }else{
@@ -227,7 +258,7 @@ ctx.setTimeout=f=>{f();return 0;};
     await press('reset');
     assert.notEqual(snapshot(),wrong);
   }
-  console.log('PASS: 250 coding levels solved using taps and drops, guided retries, resets during playback, and same-game unlocks.');
+  console.log('PASS: 300 coding levels solved using taps and drops, red light retries, resets during playback, and same-game unlocks.');
   // On the introductory park the only straight belongs between the car and basket.
   open(1585);
   const placeRoad=(from,to)=>drop('picnic',from,'picnic',to);
@@ -275,6 +306,94 @@ ctx.setTimeout=f=>{f();return 0;};
   await press('picnicUndo');
   assert.equal(snapshot(),original);
   console.log('PASS: picnic inventory limits, fixed landmarks, movement, swaps, rotation, erasing, undo and editable retries.');
+  // A bridge belongs on water and a tunnel in a mountain. A drag between
+  // surfaces must reject both invalid swaps and invalid one-way moves.
+  for(const [id,special,defaultMask,rotated] of [[1635,'bridge',26,21],[1645,'tunnel',42,37]]){
+    open(id);
+    const mission=run('m'), s=run('state'), solution=run('E.solution(m)');
+    const site=solution.findIndex(tile=>run(`PicnicLevels.kind(${tile})`)===special);
+    const dry=solution.findIndex((tile,j)=>tile&&!mission.fixed[j]&&tile<16);
+    assert(site>=0&&dry>=0);
+    if(special==='bridge')assert(mission.river[site]);
+    else assert(mission.mountains.includes(site));
+    const plain=run(`PicnicLevels.kind(${solution[dry]})`);
+    const blank=snapshot();
+    assert.equal(placeRoad(plain,site),false);
+    assert.equal(placeRoad(special,dry),false);
+    assert.equal(snapshot(),blank);
+    assert(placeRoad(special,site));
+    assert.equal(s.answer[site],defaultMask);
+    await press('picnicCell',site);
+    assert.equal(s.answer[site],rotated);
+    assert.equal(placeRoad(site,dry),false);
+    assert(placeRoad(plain,dry));
+    const paired=snapshot();
+    assert.equal(placeRoad(dry,site),false);
+    assert.equal(placeRoad(site,dry),false);
+    assert.equal(snapshot(),paired);
+    await press('picnicUndo');
+    await press('picnicUndo');
+    assert.equal(s.answer[site],defaultMask);
+    await press('picnicErase');
+    await press('picnicCell',site);
+    assert.equal(snapshot(),blank);
+    await press('picnicPiece',special);
+    await press('picnicCell',site);
+    assert.equal(s.answer[site],defaultMask);
+  }
+  open(1684);
+  const {signals,links}=run('m');
+  const linked=signals.find(i=>links[i]?.length);
+  assert.notEqual(linked,undefined);
+  const beforeLights=snapshot(), beforeTiles=Array.from(run('state.answer'));
+  await press('picnicSignal',linked);
+  const afterTiles=run('state.answer');
+  const changed=beforeTiles.flatMap((v,i)=>afterTiles[i]===v?[]:[i]);
+  assert.deepEqual(changed,[linked,...links[linked]].sort((a,b)=>a-b));
+  await press('picnicUndo');
+  assert.equal(snapshot(),beforeLights);
+  await press('picnicSignal',linked);
+  await press('reset');
+  assert.equal(snapshot(),beforeLights);
+  console.log('PASS: bridge and tunnel terrain and rotation, invalid swaps, linked signals, undo and reset.');
+  // Follow the actual pointer handlers, including highlighting and releasing
+  // over a site's child SVG. A road on grass should never accept a bridge.
+  for(const [id,key,mask] of [[1635,'bridge',26],[1645,'tunnel',42]]){
+    open(id);
+    const site=run(`E.solution(m).findIndex(tile=>PicnicLevels.kind(tile)==='${key}')`);
+    const grass=run('m.fixed.findIndex((tile,i)=>!tile&&!m.river[i]&&!m.mountains.includes(i)&&!m.obstacles[i])');
+    const cell=i=>{
+      const classes=new Set();
+      return {classes,dataset:{dropKind:'picnic',value:String(i)},
+        classList:{add:c=>classes.add(c),remove:c=>classes.delete(c)}};
+    };
+    const good=cell(site),dry=cell(grass);
+    const before=document.querySelectorAll;
+    document.querySelectorAll=q=>q==='[data-drop-kind]'?[good,dry]:[];
+    document.body.append=()=>{};
+    const source={...el(),dataset:{dragKind:'picnic',value:key},offsetWidth:66,
+      getBoundingClientRect:()=>({left:0,top:0}),setPointerCapture(){},
+      cloneNode:()=>({...el(),style:{setProperty(){}},remove(){}})};
+    const pointer={target:{closest:()=>source},pointerId:1,isPrimary:true,button:0,clientX:20,clientY:10,preventDefault(){}};
+    const dispatch=event=>listeners[event].forEach(fn=>fn(pointer));
+    for(const target of [dry,good]){
+      document.elementFromPoint=()=>({closest:()=>target});
+      pointer.clientX=20;
+      dispatch('pointerdown');
+      pointer.clientX=200;
+      dispatch('pointermove');
+      assert(good.classes.has('drop-ready'));
+      assert(!dry.classes.has('drop-ready'));
+      dispatch('pointerup');
+      assert.equal(run('state.answer')[grass],0);
+      assert.equal(run('state.answer')[site],target===good?mask:0);
+      assert.equal(run('dragging'),null);
+    }
+    document.querySelectorAll=before;
+    delete document.elementFromPoint;
+    delete document.body.append;
+  }
+  console.log('PASS: pointer drag, terrain highlighting and release for bridges and tunnels.');
   for(const type of ['flow','lights','route','pattern','matrix','memory']){
     const ids=Array.from(run(`pathIds('${type}')`));
     const bonus=ids[0]<1000;
@@ -353,7 +472,7 @@ ctx.setTimeout=f=>{f();return 0;};
       }
     }
   }
-  console.log('PASS: 1,635 distinct mission IDs, 290 new wins via game controls, contextual hints, retry, reset, gated bonus levels 101–110 and end-of-path replay.');
+  console.log('PASS: 1,685 distinct mission IDs, 340 new wins via game controls, contextual hints, retry, reset, gated bonus levels 101–110 and end-of-path replay.');
   open(6);run("state.program=[{type:'L'}]");await run('check()');assert.match(elements.get('#status').textContent,/Belum pas/);assert.equal(run('state.busy'),false);assert.match(elements.get('#dialog').innerHTML,/Coba lagi/);assert.equal(elements.get('#dialog').open,true);
   open(7);run("state.program=[{type:String((+m.target[0]+1)%4)}]");await run('check()');assert.match(elements.get('#status').textContent,/bunyi nomor 1/);assert.equal(run('state.busy'),false);
   open(1);await run('check()');assert.match(elements.get('#status').textContent,/belum punya rumah/);

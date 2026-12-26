@@ -3,7 +3,7 @@ const game = vm.runInNewContext(fs.readFileSync('dist/picnic-levels.js','utf8')+
 const {make,solution,trace,validate} = game;
 const layouts = new Set(), routes = new Set(), tierTiles = [0,0,0,0,0];
 const key = JSON.stringify;
-for (const i of [-1,0.5,50,'0',NaN]) assert.throws(() => make(i));
+for (const i of [-1,0.5,100,'0',NaN]) assert.throws(() => make(i));
 for (let i = 0; i < 50; i++) {
   const m = make(i), {size:n,fixed,obstacles,stock,start,stops,goal} = m;
   const answer = solution(m), tier = Math.floor(i/10);
@@ -117,7 +117,7 @@ console.log('PASS: 50 distinct picnic parks, exact road geometry, supply stops, 
     vm.runInContext(fs.readFileSync('dist/'+file+'.js','utf8'),context);
   }
   const picnic=vm.runInContext('PicnicGame',context);
-  for(let i=0;i<50;i++){
+  for(let i=0;i<100;i++){
     const m=picnic.make(1585+i), s={busy:true};
     picnic.init(m,s);
     s.answer=picnic.solution(m);
@@ -126,6 +126,9 @@ console.log('PASS: 50 distinct picnic parks, exact road geometry, supply stops, 
     trips.length=0;
     await picnic.play(m,s,async()=>true);
     assert.equal(trips.length,stops.length);
+    const frames=trips.flatMap(trip=>trip.frames);
+    assert.equal(frames.some(f=>f.opacity===0),m.mountains.length>0,'Car goes through a tunnel on '+(i+1));
+    assert.equal(frames.some(f=>f.transform.includes('scale(1.13)')),!!m.stock.bridge,'Bridge crossing on '+(i+1));
     assert.deepEqual(Array.from(s.visited),stops);
     assert.equal(s.car,m.goal);
     const location=i=>'translate('+100*(i%m.size)+'%,'+100*Math.floor(i/m.size)+'%)';
@@ -141,7 +144,18 @@ console.log('PASS: 50 distinct picnic parks, exact road geometry, supply stops, 
       }
     }
   }
-  const m=picnic.make(1634), s={busy:true};
+  // Level 71 puts a signal on the very first turn. Stop before entering it.
+  const signalMap=picnic.make(1655), waiting={busy:true};
+  picnic.init(signalMap,waiting);
+  waiting.answer=picnic.solution(signalMap).map((v,j)=>signalMap.fixed[j]||v);
+  const brakeFrames=[];
+  await picnic.play(signalMap,waiting,async()=>{if(waiting.braking)brakeFrames.push(waiting.car);return true;});
+  assert(brakeFrames.length>0);
+  assert(brakeFrames.every(j=>j===signalMap.signals[0]));
+  assert.equal(waiting.fault,signalMap.signals[0]);
+  assert.equal(waiting.car,signalMap.start);
+  assert.equal(waiting.visited.length,0);
+  const m=picnic.make(1684), s={busy:true};
   picnic.init(m,s);
   s.answer=picnic.solution(m);
   let ticks=0;
@@ -153,5 +167,5 @@ console.log('PASS: 50 distinct picnic parks, exact road geometry, supply stops, 
   await picnic.play(m,s,async()=>true);
   assert.equal(trips.length,0);
   assert.equal(s.car,m.goal);
-  console.log('PASS: car keyframes and pickup order on all 50 routes, interrupted drives and reduced motion.');
+  console.log('PASS: car keyframes and pickup order on all 100 routes, interrupted drives and reduced motion.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

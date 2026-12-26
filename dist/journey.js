@@ -66,7 +66,7 @@ function journey(type) {
   filter=type;m=null;state=null;applyWorldTheme();
   const ids=pathIds(type),target=nextInPath(type),complete=new Set(progress.done);
   const done=ids.filter(id=>complete.has(id)).length;
-  const stages=E.levels.map(l=>l.short).concat('Tantangan Jagoan');
+  const stages=Coding.get(type)?.chapters ?? E.levels.map(l=>l.short).concat('Tantangan Jagoan');
   const levels=stages.map(()=>[]), cleared=stages.map(()=>0);
   const current=E.make(target).level;
   ids.forEach((id,i)=>{
