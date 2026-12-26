@@ -25,7 +25,7 @@ for(let id=0;id<run('TOTAL_MISSIONS');id++){
     checkScreen(id);
   }
 }
-console.log('PASS: all 1,385 game screens and populated code editors use local artwork without unrendered captions.');
+console.log('PASS: all 1,585 game screens and populated code editors use local artwork without unrendered captions.');
 open(1);assert(drop('sort',0,'sort',1));assert.equal(run('state.answer[0]'),1);assert(drop('sort',0,'sort',0));assert.equal(run('state.answer[0]'),0);
 assert.equal(drop('sort',1,'packing',0),false);assert.equal(run('state.answer[1]'),-1);
 // Sorting keeps one visible copy per card and only accepts return to its original slot.
@@ -81,11 +81,11 @@ for(let world=0;world<20;world++){open(world*10+1);assert.equal(document.body.da
 // Each game has an independent, ordered path; old saved IDs stay intact.
 run('progress={done:[],last:6}');
 const allIds=Array.from(run('E.types.flatMap(t=>pathIds(t.id))'));
-assert.equal(run('E.types.length'),16);
-assert.equal(run('TOTAL_MISSIONS'),1385);
-assert.deepEqual(allIds.sort((a,b)=>a-b),Array.from({length:1385},(_,i)=>i));
+assert.equal(run('E.types.length'),20);
+assert.equal(run('TOTAL_MISSIONS'),1585);
+assert.deepEqual(allIds.sort((a,b)=>a-b),Array.from({length:1585},(_,i)=>i));
 assert.equal(run('cleanProgress({done:[0,1144,1384],last:1384}).last'),1384);
-assert.throws(()=>run('cleanProgress({done:[1385],last:0})'));
+assert.throws(()=>run('cleanProgress({done:[1585],last:0})'));
 for(const type of run('E.types.map(t=>t.id)')){
  const ids=Array.from(run(`pathIds('${type}')`));assert.equal(run(`unlocked(${ids[0]})`),true);assert.equal(run(`unlocked(${ids[1]})`),false);
  open(ids[0]);run('win()');assert.equal(run(`unlocked(${ids[1]})`),true);assert.match(elements.get('#dialog').innerHTML,new RegExp(`data-value="${ids[1]}"`));const count=run('progress.done.length');run('win()');assert.equal(run('progress.done.length'),count);
@@ -96,7 +96,7 @@ for(let id=1000;id<1045;id++){
  open(id);assert.equal(run('E.validate(m,state.answer)'),false);run('hint()');run('state.answer=E.solution(m)');assert.equal(run('E.validate(m,state.answer)'),true);
 }
 open(1015);const storyBefore=run('JSON.stringify(state.answer)');assert(drop('story',0,'story',1));assert.notEqual(run('JSON.stringify(state.answer)'),storyBefore);run("action('reset')");assert.equal(run('JSON.stringify(state.answer)'),storyBefore);
-console.log('PASS: 16 independent paths, sequential unlocks, same-game continuation, replay deduplication, saved progress migration, 45 new solvable lessons, story drag and reset.');
+console.log('PASS: 20 independent paths, sequential unlocks, same-game continuation, replay deduplication, saved progress migration, 45 new solvable lessons, story drag and reset.');
 
 // Single-question flow: incorrect choices stay put; correct choices advance once.
 open(1003);assert.equal(run('state.question||0'),0);run("action('cause','0:'+m.questions[0].choices.findIndex(c=>!c.correct))");assert.equal(run('state.question||0'),0);assert.equal(elements.get('#dialog').open,true);run("playfulAction('tryAgain');action('cause','0:'+m.questions[0].choices.findIndex(c=>c.correct))");assert.equal(run('state.question'),1);assert.equal(elements.get('#check').hidden,true);run("action('cause','1:'+m.questions[1].choices.findIndex(c=>c.correct))");assert(run('progress.done.includes(1003)'));run("action('reset')");assert.equal(run('state.question||0'),0);
@@ -106,6 +106,114 @@ ctx.setTimeout=f=>{f();return 0;};
   // Reach every new win screen with the same controls used in the game.
   const press=(action,value='')=>run(`action(${JSON.stringify(action)},${JSON.stringify(String(value))})`);
   const snapshot=()=>run('JSON.stringify([state.answer,state.program,state.matched,state.flipped])');
+  for (const type of ['dance','cafe','rocket','potion']) {
+    run('dialog.close();progress={done:[],last:0};libraryGroup="code";home()');
+    const ids=Array.from(run(`pathIds('${type}')`));
+    assert.equal(ids.length,50);
+    assert.match(elements.get('#app').innerHTML,new RegExp(`data-action="journey" data-value="${type}"`));
+    await press('journey',type);
+    assert.equal((elements.get('#app').innerHTML.match(/data-action="open"/g)||[]).length,51);
+    assert.doesNotMatch(elements.get('#app').innerHTML,/undefined|NaN/);
+    await press('open',ids[0]);
+    for(const [i,id] of ids.entries()){
+      const mission=run('m'),s=run('state'),solution=run('E.solution(m)');
+      assert.equal(mission.id,id);
+      assert.equal(run('E.validate(m,state.answer)'),false);
+      if(i<49)assert.equal(run('unlocked(m.id+1)'),false);
+      const empty=snapshot();
+      await press('hint');
+      assert.equal(snapshot(),empty);
+      assert.match(elements.get('#coach').innerHTML,/Bimo punya pertanyaan/);
+      await press('check');
+      assert.equal(elements.get('#dialog').open,true);
+      assert.match(elements.get('#dialog').innerHTML,/Coba lagi/);
+      assert.equal(run('state.busy'),false);
+      await press('tryAgain');
+      assert.equal(snapshot(),empty);
+      assert.equal(run('progress.done.length'),i);
+      if(type==='dance'){
+        for(const [k,part] of solution.entries()){
+          for(const [j,v] of part.moves.entries()){
+            if(j===0)assert(drop(type,v,type,k+':'+j));
+            else await press('danceMove',v);
+          }
+          for(let n=1;n<part.count;n++)await press('danceMore',k);
+        }
+      }else if(type==='cafe'){
+        if(mission.level===3&&s.answer.op!==solution.op)await press('cafeOperator');
+        for(let n=0;n<2&&s.answer.first!==solution.first;n++)await press('cafeTrait',0);
+        if(s.answer.second!==solution.second){
+          const swap=mission.features[(mission.features.indexOf(s.answer.second)+1)%3]===s.answer.first;
+          await press('cafeTrait',1);
+          if(swap){await press('cafeTrait',1);await press('cafeTrait',0);}
+        }
+        for(const [j,v] of solution.meals.entries()){
+          if(j===0)assert(drop(type,v,type,j));
+          else {await press('cafeSelect',j);await press('cafeMeal',v);}
+        }
+      }else if(type==='rocket'){
+        let drag=true;
+        for(const [n,v] of solution.flat().entries()){
+          if(mission.given.flat()[n])continue;
+          if(drag)assert(drop(type,v,type,n));
+          else {await press('rocketSlot',n);await press('rocketMove',v);}
+          drag=!drag;
+        }
+      }else{
+        for(const [j,v] of solution.entries()){
+          if(!j)assert(drop(type,v,type,j));
+          else await press('potionAdd',v);
+        }
+      }
+      assert.equal(run('E.validate(m,state.answer)'),true,'Invalid program at '+id);
+      checkScreen(id);
+      await press('check');
+      assert.equal(run('state.busy'),false);
+      assert.equal(run('progress.done.includes(m.id)'),true,'Unfinished mission '+id);
+      assert.equal(run('progress.done.length'),i+1);
+      if(i<49){
+        assert.equal(run('next()'),ids[i+1]);
+        await press('next',ids[i+1]);
+      }else{
+        assert.doesNotMatch(elements.get('#dialog').innerHTML,/data-action="next"/);
+        assert.equal(run('next()'),ids[0]);
+      }
+    }
+    // Interrupt a solved program during the very first animation frame.
+    run('progress={done:[],last:0}');
+    open(ids[0]);
+    const initial=snapshot();
+    run('state.answer=E.solution(m)');
+    const playing=press('check');
+    assert.equal(run('state.busy'),true);
+    await press('reset');
+    await playing;
+    assert.equal(run('state.busy'),false);
+    assert.equal(snapshot(),initial);
+    assert.equal(run('progress.done.length'),0);
+    assert.equal(elements.get('#dialog').open,false);
+    assert.equal(run('cleanProgress({done:[0,1384,1584],last:1584}).last'),1584);
+  }
+  // Fully filled, incorrect programs must remain editable after the retry dialog.
+  for(const [id,edits,pattern] of [
+    [1385,[['danceMove',1],['danceMore',0]],/Gerak ke-1 berbeda/],
+    [1435,[['cafeMeal',2],['cafeMeal',0]],/Teman nomor 1/],
+    [1485,[['rocketMove','wait']],/belum sampai/],
+    [1535,[['potionAdd','-0']],/kurang 2 tetes/]
+  ]){
+    open(id);
+    for(const [name,v] of edits)await press(name,v);
+    const wrong=snapshot();
+    await press('check');
+    assert.match(elements.get('#dialog').innerHTML,pattern);
+    assert.equal(run('progress.done.includes(m.id)'),false);
+    assert.match(elements.get('#game').innerHTML,/aria-pressed="true"/);
+    await press('tryAgain');
+    assert.equal(snapshot(),wrong);
+    await press('reset');
+    assert.notEqual(snapshot(),wrong);
+  }
+  console.log('PASS: 200 coding levels solved using taps and drops, guided retries, resets during playback, and same-game unlocks.');
   for(const type of ['flow','lights','route','pattern','matrix','memory']){
     const ids=Array.from(run(`pathIds('${type}')`));
     const bonus=ids[0]<1000;
@@ -184,7 +292,7 @@ ctx.setTimeout=f=>{f();return 0;};
       }
     }
   }
-  console.log('PASS: 1,385 distinct mission IDs, 240 new wins via game controls, contextual hints, retry, reset, gated bonus levels 101–110 and end-of-path replay.');
+  console.log('PASS: 1,585 distinct mission IDs, 240 new wins via game controls, contextual hints, retry, reset, gated bonus levels 101–110 and end-of-path replay.');
   open(6);run("state.program=[{type:'L'}]");await run('check()');assert.match(elements.get('#status').textContent,/Belum pas/);assert.equal(run('state.busy'),false);assert.match(elements.get('#dialog').innerHTML,/Coba lagi/);assert.equal(elements.get('#dialog').open,true);
   open(7);run("state.program=[{type:String((+m.target[0]+1)%4)}]");await run('check()');assert.match(elements.get('#status').textContent,/bunyi nomor 1/);assert.equal(run('state.busy'),false);
   open(1);await run('check()');assert.match(elements.get('#status').textContent,/belum punya rumah/);

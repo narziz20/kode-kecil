@@ -1,6 +1,7 @@
 'use strict';
 // Hints describe the child's current attempt, then ask one question at a time.
 const thinkingQuestions = {
+  ...Coding.guides("questions"),
   flow:['Di mana air biru berhenti?', 'Ujung pipa mana yang belum bertemu?', 'Ikuti satu jalur dari tanaman ke tangki. Apa yang perlu diputar?'],
   lights:['Tombol mana yang bisa membangunkan bintang itu?', 'Ada dua tombol yang mengubah bintang yang sama?', 'Kalau bintangnya berubah dua kali, apa yang terjadi?'],
   cause:['Apa yang ingin kita bantu pada kejadian ini?', 'Bayangkan kamu memakai pilihanmu. Apa yang akan terjadi?', 'Bandingkan dua pilihan. Mana yang membantu menyelesaikan masalahnya?'],
@@ -19,6 +20,8 @@ const thinkingQuestions = {
 };
 function diagnoseAttempt() {
   const a=state.answer, result=(text,focus='')=>({text,focus});
+  const game=Coding.get(m.type);
+  if(game)return result(game.clue(m,state),'#game [data-drop-kind][aria-pressed="true"]');
   switch(m.type){
     case 'sort': {const i=a.findIndex((v,i)=>v!==m.answers[i]);return result(i<0?'Semua kartu sudah punya rumah yang cocok.':a[i]<0?'Masih ada kartu yang belum punya rumah.':`Kartu nomor ${i+1} belum cocok dengan rumahnya.`,i<0?'':`[data-action="select"][data-value="${i}"]`);}
     case 'pattern': {const i=a.findIndex((v,i)=>!v||E.cardKey(v)!==E.cardKey(m.sequence[m.blanks[i]]));return result(i<0?'Kereta sudah mengikuti pola.':!a[i]?'Ada gerbong yang masih kosong.':`Coba lihat gerbong nomor ${m.blanks[i]+1} lagi.`,i<0?'':`[data-action="select"][data-value="${i}"]`);}
@@ -56,7 +59,7 @@ function showThinking(isRetry=false, override='') {
     $('#retryTitle')?.focus();
   }else{
     const coach=$('#coach');
-    if(coach)coach.innerHTML=`<div class="thinking-card"><span aria-hidden="true">${Pictures.inline("🌱")}</span><div><b>Bimo punya pertanyaan</b><p>${Pictures.caption(['lights','flow'].includes(m.type)&&n===0?diagnosis.text:question)}</p>${buttons}<button class="secondary" data-action="tryAgain">${Pictures.inline("✋")} Aku mau coba</button></div></div>`;
+    if(coach)coach.innerHTML=`<div class="thinking-card"><span aria-hidden="true">${Pictures.inline("🌱")}</span><div><b>Bimo punya pertanyaan</b><p>${Pictures.caption((Coding.get(m.type)||['lights','flow'].includes(m.type))&&n===0?diagnosis.text:question)}</p>${buttons}<button class="secondary" data-action="tryAgain">${Pictures.inline("✋")} Aku mau coba</button></div></div>`;
   }
   state.coachSpeech=`${diagnosis.text} ${question}`;speak(state.coachSpeech);
   if(diagnosis.focus)document.querySelector(diagnosis.focus)?.classList.add('clue-focus');

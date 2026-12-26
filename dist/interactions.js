@@ -1,6 +1,7 @@
 'use strict';
 // Pointer events support mouse, pen and touch; native buttons remain usable by keyboard.
 const playGuides = {
+  ...Coding.guides("steps"),
   flow:['Alirkan air ke semua tanaman!', '💧 Mulai dari tangki', '👆 Ketuk pipa untuk memutar', '🌱 Buat semua tanaman mekar'],
   lights:['Nyalakan semua bintang!', '👀 Cari bintang yang tidur', '⭐ Lihat letak bintang di tombol', '👆 Ketuk tombol untuk mengubah lampu'],
   pixel:['Tiru gambar kotaknya!', '👀 Lihat gambar contoh', '🎨 Pilih warna', '🖌️ Ketuk atau usap kotak'],
@@ -20,7 +21,7 @@ const playGuides = {
 };
 function childGuide() {
   const [title, ...steps] = playGuides[m.type];
-  return `<section class="bimo-guide" aria-label="Cara bermain"><button id="bimoBuddy" class="bimo-buddy" data-action="buddy" aria-label="Tos dengan Bimo"><span class="buddy-antenna" aria-hidden="true">✦</span><span class="buddy-face" aria-hidden="true"><i></i><i></i><span class="buddy-mouth"></span></span><small>Tos! ${Pictures.inline("✋")}</small></button><div><b>${title}</b><ol>${steps.map(s=>`<li>${Pictures.caption(s)}</li>`).join('')}</ol><small>${['memory','detective','cause','pixel','flow','lights'].includes(m.type)?'Pelan-pelan saja. Aku menemanimu!':'Pegang kartu, geser, lalu lepaskan. Ketuk kartu dan tujuannya juga boleh.'}</small><details class="how-demo"><summary>${Pictures.inline("👀")} Tunjukkan caranya</summary><div class="demo-stage ${['memory','detective','cause','pixel','flow','lights'].includes(m.type)?'demo-tap':''}" aria-hidden="true"><span class="demo-hand">${Pictures.inline("👆")}</span><span class="demo-card">${Pictures.caption(({flow:'💧',lights:'⭐',pixel:'🎨',cause:'☂️',sequence:'🌱',debug:'🔧',memory:'🐾',detective:'🔎',route:'↑',music:'🥁',factory:'🎨',packing:'🍎',sort:'🦁',matrix:'🌼',pattern:'🐾',mosaic:'🧩'})[m.type])}</span><span class="demo-home">${m.type==='sort'?Pictures.inline('🏠'):m.type==='packing'?Pictures.inline('🎒'):'⬚'}</span></div><p>${['memory','detective','cause','pixel','flow','lights'].includes(m.type)?'Ketuk dan lihat apa yang berubah.':'Pegang satu kartu → geser ke tempatnya → lepaskan.'} Coba sendiri, yuk!</p></details></div></section>`;
+  return `<section class="bimo-guide" aria-label="Cara bermain"><button id="bimoBuddy" class="bimo-buddy" data-action="buddy" aria-label="Tos dengan Bimo"><span class="buddy-antenna" aria-hidden="true">✦</span><span class="buddy-face" aria-hidden="true"><i></i><i></i><span class="buddy-mouth"></span></span><small>Tos! ${Pictures.inline("✋")}</small></button><div><b>${title}</b><ol>${steps.map(s=>`<li>${Pictures.caption(s)}</li>`).join('')}</ol><small>${['memory','detective','cause','pixel','flow','lights'].includes(m.type)?'Pelan-pelan saja. Aku menemanimu!':Coding.get(m.type)?'Boleh juga ketuk kotak dulu, lalu pilih kartunya.':'Pegang kartu, geser, lalu lepaskan. Ketuk kartu dan tujuannya juga boleh.'}</small><details class="how-demo"><summary>${Pictures.inline("👀")} Tunjukkan caranya</summary><div class="demo-stage ${['memory','detective','cause','pixel','flow','lights'].includes(m.type)?'demo-tap':''}" aria-hidden="true"><span class="demo-hand">${Pictures.inline("👆")}</span><span class="demo-card">${Pictures.caption(({dance:'🎵',cafe:'🧁',rocket:'🚀',potion:'💧',flow:'💧',lights:'⭐',pixel:'🎨',cause:'☂️',sequence:'🌱',debug:'🔧',memory:'🐾',detective:'🔎',route:'↑',music:'🥁',factory:'🎨',packing:'🍎',sort:'🦁',matrix:'🌼',pattern:'🐾',mosaic:'🧩'})[m.type])}</span><span class="demo-home">${m.type==='sort'?Pictures.inline('🏠'):m.type==='packing'?Pictures.inline('🎒'):'⬚'}</span></div><p>${['memory','detective','cause','pixel','flow','lights'].includes(m.type)?'Ketuk dan lihat apa yang berubah.':'Pegang satu kartu → geser ke tempatnya → lepaskan.'} Coba sendiri, yuk!</p></details></div></section>`;
 }
 function preparePlay() {
   const game = $('#game');
@@ -29,6 +30,12 @@ function preparePlay() {
     if (key === 'dragKind') { el.classList.add('grabbable'); el.draggable = false; }
     else el.classList.add('drop-zone');
   });
+  if (Coding.get(m.type)) {
+    mark('[data-drag-kind]','dragKind',m.type);
+    mark('[data-drop-kind]','dropKind',m.type);
+    game.querySelectorAll('[data-drop-kind]').forEach(el=>{ el.dataset.motion=m.type+'-'+el.dataset.value; });
+    return;
+  }
   if (m.type === 'sort') { mark('[data-action="select"]','dragKind','sort'); mark('.sort-home','dropKind','sort'); mark('[data-action="returnSort"]','dropKind','sort-slot'); }
   if (m.type === 'packing') { mark('[data-action="provision"]','dragKind','packing'); mark('[data-action="bag"]','dropKind','packing'); }
   if (m.type === 'pattern') { mark('[data-action="pattern"]','dragKind','pattern'); mark('[data-action="select"]','dropKind','pattern'); }
@@ -56,6 +63,17 @@ function scrollWhileDragging() {
 function compatibleDrop(kind, target, value=null) { if(!target)return false;if(kind==='sort'&&target.dataset.dropKind==='sort-slot')return value!==null&&Number.isInteger(+value)&&+target.dataset.value===+value&&state.answer[+value]>=0;return target.dataset.dropKind === (['command','reorder'].includes(kind)?'program':kind); }
 function applyDrop(kind, value, target, releaseRect=null) {
   if (!m || state.busy || !compatibleDrop(kind,target,value)) return false;
+  const game=Coding.get(m.type);
+  if(game){
+    if(kind!==m.type||!game.drop(value,target))return false;
+    state.clueStep=0;
+    if(releaseRect)GameMotion.seed(kind+'-'+target.dataset.value,releaseRect);
+    GameSFX.play('drop');
+    renderGame();
+    setStatus('Kartu masuk! Coba lihat urutannya.','',false);
+    reactBimo('happy');
+    return true;
+  }
   const to=+target.dataset.value, from=+value;let arrivalKey='';
   if (kind==='sort'){if(!Number.isInteger(from)||!m.cards[from])return false;if(target.dataset.dropKind!=='sort-slot'&&(!Number.isInteger(to)||to<0||to>=m.bins.length))return false;state.answer[from]=target.dataset.dropKind==='sort-slot'?-1:to;}
   else if(kind==='packing')state.answer[from]=to;
@@ -80,6 +98,7 @@ document.addEventListener('pointerdown',e=>{
   const source=e.target.closest('[data-drag-kind]');
   if(!source || source.disabled || !m || state.busy || e.button!==0 || !e.isPrimary)return;
   cancelDrag();
+  if(state.dancePreview)DanceGame.stopPreview(state);
   const sourceRect=source.getBoundingClientRect();
   dragging={offsetX:e.clientX-sourceRect.left,offsetY:e.clientY-sourceRect.top,lastX:e.clientX,source,kind:source.dataset.dragKind,value:source.dataset.value,id:e.pointerId,x:e.clientX,y:e.clientY,epoch,ghost:null};
   source.setPointerCapture(e.pointerId);

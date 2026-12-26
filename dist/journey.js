@@ -1,7 +1,11 @@
 'use strict';
-const TOTAL_MISSIONS = 1385;
+const TOTAL_MISSIONS = Coding.total;
 const library = [
   // Game, category, sky, distant hills, foreground
+  ['dance','code','#e1d5ff','#c2afff','#a98af4'],
+  ['cafe','code','#ffebb5','#ffd499','#f5a576'],
+  ['rocket','code','#494393','#7874d0','#6257be'],
+  ['potion','code','#b9f5ed','#94dcdb','#75bfcd'],
   ['flow','logic','#c5f5eb','#a1e6c6','#71d4ad'],
   ['lights','logic','#6763ce','#9481e6','#5247ae'],
   ['route','code','#c2e8ff','#a7ccff','#8daaf3'],
@@ -32,6 +36,7 @@ try {
 } catch { /* Favorites still work in memory when storage is unavailable. */ }
 
 function pathIds(type) {
+  if(Coding.get(type))return Coding.ids(type);
   if(type==='pixel')return [...PixelArt.ids];
   if(type==='flow'||type==='lights')return E.range(100).map(i=>(type==='flow'?1145:1245)+i);
   const i=E.types.findIndex(t=>t.id===type);
@@ -48,7 +53,7 @@ function sceneStyle([type,group,sky,hills,land]) {
   return `--sky:${sky};--hills:${hills};--land:${land}`;
 }
 function toyScene(type) {
-  const sky=type==='lights'?'<circle cx="34" cy="25" r="13" fill="#fff8c8"/><circle cx="40" cy="20" r="12" fill="var(--sky)"/>':
+  const sky=type==='lights'||type==='rocket'?'<circle cx="34" cy="25" r="13" fill="#fff8c8"/><circle cx="40" cy="20" r="12" fill="var(--sky)"/>':
     '<path d="M-10 51q5-16 21-14Q24 10 44 35q17-1 22 16Zm245 19q3-15 19-15 21-35 46 0v15Z" fill="white" opacity=".65"/>';
   return `<span class="toy-scene" aria-hidden="true">
     <svg class="toy-hills" viewBox="0 0 300 150" preserveAspectRatio="none">${sky}
@@ -113,7 +118,7 @@ function gameCards(){
     return `<article class="toy-card" style="${sceneStyle(item)}">
       <button class="toy-open" data-action="journey" data-value="${type}" aria-label="${game.name}, ${done} dari ${ids.length} bintang">
         ${toyScene(type)}
-        ${['flow','lights'].includes(type)?'<span class="toy-new">Baru!</span>':''}
+        ${Coding.get(type)?'<span class="toy-new">Baru!</span>':''}
         <span class="toy-caption"><strong>${game.name}</strong>
         <span class="toy-score">${Art.star()} ${done} / ${ids.length}</span><span class="toy-play">${Art.icon('play')}</span></span>
       </button>

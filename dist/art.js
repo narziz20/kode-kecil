@@ -103,9 +103,25 @@ const Art = (() => {
     flow:`<path d="M27 15V45Q27 60 42 60H78Q90 60 90 73V96" stroke="#296cb6" stroke-width="30" fill="none"/><path d="M24 15V45Q24 57 42 57H78Q87 57 87 73V96" stroke="#63cef7" stroke-width="17" fill="none"/>${box(5,8,44,16,5,'#458ee3')}${box(68,83,44,16,5,'#458ee3')}${box(48,40,14,40,5,'#458ee3')}<path d="M132 13C128 31 103 50 103 67a30 30 0 1 0 60 0C163 49 140 31 132 13Z" fill="#199aec" stroke="white" stroke-width="4"/>${smile(133,71,.93)}<path d="M116 59 125 46" stroke="white" stroke-width="6" stroke-linecap="round"/>`,
     lights:`<g transform="rotate(9 90 60) translate(36 2) scale(1.06)"><path d="${starPath}" transform="translate(0 6)" fill="#ec8c32"/><path d="${starPath}" fill="#ffd842" stroke="#ffb523" stroke-width="4"/><path d="M16 42 35 38 45 20" fill="none" stroke="#fff8a5" stroke-width="6" stroke-linecap="round"/>${smile(50,55,1)}</g>${spark(31,27,1.3)}${spark(152,84,1.4)}${spark(140,16,.8)}`
   };
+  function codingToy(type) {
+    const place=(drawing,x,y,w,h)=>drawing.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+    const glints='<path fill="#ffe068" stroke="#ea993b" stroke-width="1.6" d="M31 21q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12m111 49q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>';
+    switch(type){
+      case 'dance': return place(DanceGame.mascot,32,0,116,116)+
+        '<path d="M33 65V45l14-4v16M135 45V27l9 4" stroke="#7645b5" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><g fill="#7645b5"><ellipse cx="29" cy="65" rx="6" ry="5"/><ellipse cx="43" cy="57" rx="6" ry="5"/><ellipse cx="131" cy="45" rx="6" ry="5"/></g>';
+      case 'cafe': return glints+place(CafeGame.chef,29,1,113,113)+
+        `<g transform="translate(106 69) scale(.49)">${Pictures.rows[16][0]}</g>`;
+      case 'rocket': return glints+`<g transform="translate(61 12) rotate(-18 48 37) scale(.83)">${RocketGame.ship(0)}</g>
+        <g transform="translate(13 60) rotate(-18 37 26) scale(.64)">${RocketGame.ship(1)}</g>`;
+      case 'potion': return glints+`<g transform="rotate(-9 65 70)">${place(PotionGame.vial(0,4,true),29,16,68,98)}</g>
+        <g transform="rotate(10 116 70)">${place(PotionGame.vial(1,5,true),85,5,66,105)}</g>`;
+      default:return '';
+    }
+  }
   function toy(type, fragment=false) {
-    if(fragment) return `<g transform="translate(-25 0) scale(.83333)">${pictures[type]}</g>`;
-    return svg('0 0 180 120',`<ellipse cx="90" cy="111" rx="55" ry="6" fill="#423266" opacity=".12"/><g class="toy-body">${pictures[type]}</g>`,'toy-drawing');
+    const drawing=pictures[type]||codingToy(type);
+    if(fragment) return `<g transform="translate(-25 0) scale(.83333)">${drawing}</g>`;
+    return svg('0 0 180 120',`<ellipse cx="90" cy="111" rx="55" ry="6" fill="#423266" opacity=".12"/><g class="toy-body">${drawing}</g>`,'toy-drawing');
   }
   return {icon,star,bimo,panorama,toy};
 })();

@@ -1,0 +1,142 @@
+/* Label every colour with a matching shape, even on the smallest screens. */
+body:has(.game-potion){background:#eaf9f8!important}
+body[data-world]:has(.game-potion)::before{display:none!important}
+.vial-lab{
+  container-type:inline-size;max-width:808px;margin:auto;text-align:center;
+  color:#392b67;font:700 19px/1.2 var(--round)
+}
+.vial-lab button,.vial-choice,.vial-slot{font:inherit;color:inherit}
+.vial-lab svg,.vial-op svg{display:block;pointer-events:none}
+.vial-shelves{
+  isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:2%;padding:18px 3% 20px;border-radius:32px;
+  background:radial-gradient(ellipse at 30% 115%,#a28aff66,transparent 60%),
+    linear-gradient(120deg,#433179,#6855b7);
+  border:5px solid white;box-shadow:0 5px #b9e0e4,0 10px 22px #5943801a
+}
+.vial-shelves::before{
+  content:"";position:absolute;inset:6px;z-index:-1;border-radius:24px;
+  background:radial-gradient(circle at 14% 26%,#fff7c4 0 1.5px,transparent 2px) 0 0/85px 88px,
+    radial-gradient(circle at 76% 74%,#e5ddff99 0 2px,transparent 2.5px) 0 0/127px 134px
+}
+.vial-tray{
+  min-width:0;padding:10px 4px 12px;border-radius:23px;
+  background:linear-gradient(#ffffff19,#b8aaff5c);
+  border:2px solid #b1a2ff;box-shadow:0 5px #342b6c
+}
+.vial-goal{border-color:#ffda76;background:linear-gradient(#ffefb912,#ffe38036)}
+.vial-tray h2{
+  display:inline-block;font:700 clamp(16px,3cqw,22px)/1.15 var(--round);
+  margin:0 0 8px;padding:4px 16px;color:#443474;background:#f8f4ff;border-radius:22px
+}
+.vial-goal h2{background:#ffe68c;color:#653c23}
+.vial-arrow{
+  width:clamp(24px,6cqw,48px);aspect-ratio:1;display:grid;place-items:center;
+  background:#ffdf74;color:#553071;box-shadow:0 4px #ca8937;border-radius:50%
+}
+.vial-arrow svg{width:73%;height:73%;transform:rotate(180deg);stroke-width:3}
+.vial-row{
+  display:grid;grid-template-columns:repeat(var(--vial-n),minmax(0,104px));
+  justify-content:center;align-items:end;gap:2px
+}
+.vial-bottle{min-width:0}
+.vial-bottle>svg{width:100%;height:auto;max-height:137px;overflow:visible;transform-origin:50% 90%}
+.vial-bottle b{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-width:55%;max-width:100%;background:white;border-radius:20px;color:var(--vial-ink);
+  padding:2px 9px;font-size:clamp(18px,3.4cqw,26px);box-shadow:0 3px 0 var(--vial-tone)
+}
+.vial-bottle b svg{width:.88em;height:.88em}
+.vial-bottle b .toy-icon{color:#137665}
+.vial-match b{background:#d3ffed;box-shadow:0 3px #37c6a3}
+.vial-splash>svg{animation:vial-jump .5s ease-out both}
+@keyframes vial-jump{
+  17%{transform:scale(1.08,.88)}47%{transform:translateY(-12%) rotate(-7deg)}
+  69%{transform:rotate(5deg)}85%{transform:scale(1.05,.96)}
+}
+.vial-editor{
+  margin-top:18px;padding:12px 3% 21px;border-radius:28px;background:white;
+  box-shadow:0 5px #c8e5ea,0 9px 20px #60458d12
+}
+.vial-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.vial-head h3{margin:0;font:inherit;font-size:clamp(17px,3.8cqw,24px)}
+.vial-head span{color:#695789;font-size:clamp(13px,2.6cqw,17px)}
+.vial-undo{
+  display:grid;place-items:center;flex:none;width:44px;height:44px;
+  border:0;background:#ede9ff;border-radius:15px;box-shadow:0 3px #d1c7f3
+}
+.vial-undo:disabled{opacity:.5}
+.vial-tape{
+  display:grid;grid-template-columns:repeat(var(--steps),minmax(0,105px));
+  gap:10px;justify-content:center;margin:0 0 16px
+}
+.vial-lab button:disabled:not(.vial-undo){opacity:1}
+.vial-slot,.vial-choice{
+  display:flex;align-items:center;justify-content:center;min-width:0;
+  padding:4px;border-radius:17px;transition:background .15s,transform .18s
+}
+.vial-slot{height:62px;border:2.5px dashed #bdb2dc;background:#f7f5ff}
+.vial-slot b{font-size:23px;color:#8678ae}
+.vial-slot:has(.vial-op){border:2px solid #b1a2f0;background:#f1edff}
+.vial-slot.vial-current,.vial-slot.vial-running{
+  border:3px solid #efa724;background:#fffae3;box-shadow:0 0 0 3px #ffecad
+}
+.vial-slot.vial-running{background:#fff0ad;transform:translateY(-3px)}
+.vial-slot.vial-wrong{border-color:#e36f42;box-shadow:0 0 0 3px #ffe1c9}
+.vial-choices{
+  display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+  padding-top:14px;border-top:2px solid #eeeafb
+}
+.vial-choice{
+  flex:0 1 119px;min-height:76px;flex-direction:column;gap:4px;
+  background:#f4fcff;border:2px solid #92d8e0;box-shadow:0 5px #67bcce
+}
+.vial-choice small{font:700 clamp(14px,2.7cqw,17px)/1.15 var(--round);color:#28556c}
+.vial-op{display:flex;align-items:center;justify-content:center;gap:3px;max-width:100%}
+.vial-choice.drag-ghost,.vial-slot.drag-ghost{font:700 18px/1.2 var(--round)}
+.vial-op svg{width:clamp(21px,4cqw,30px);height:auto;min-width:0}
+.vial-op strong{flex:none;font:700 clamp(20px,4cqw,28px)/1 var(--round);color:#352b63}
+.vial-lab .grabbable::after,.vial-choice.drag-ghost::after,.vial-slot.drag-ghost::after{display:none}
+.vial-lab button:focus-visible{outline:4px solid #3260e7;outline-offset:3px}
+@media(hover:hover){.vial-choice:not(:disabled):hover,.vial-slot:not(:disabled):hover{transform:translateY(-3px)}}
+.vial-lab button:not(:disabled):active{transform:translateY(3px);box-shadow:none}
+@container(max-width:670px){
+  .vial-shelves{padding:12px 1.5% 15px;gap:1%;border-radius:24px;border-width:4px}
+  .vial-tray{padding:7px 2px 10px;border-radius:17px}
+  .vial-tray h2{margin-bottom:5px}
+  .vial-bottle>svg{max-height:112px}
+  .vial-bottle b{gap:2px;padding:2px 4px}
+  .vial-tape{gap:8px}
+  .vial-slot{height:51px;padding:2px;border-radius:14px}
+  .vial-op{gap:1px}
+  .vial-choices{gap:10px}
+  .vial-choice{flex:0 1 22%;min-height:65px;padding-inline:2px}
+  .vial-choices:has(:nth-child(5)) .vial-choice{flex-basis:17.5%}
+}
+@container(max-width:505px){
+  .vial-head span{max-width:42%}
+  .vial-head{gap:4px;margin-bottom:10px}
+  .vial-arrow{box-shadow:0 2px #ca8937}
+  .vial-tape:has(:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vial-tape:has(:nth-child(5)){grid-template-columns:repeat(3,minmax(0,96px))}
+  .vial-choices:has(:nth-child(5)) .vial-choice{flex-basis:28%}
+  .vial-editor{margin-top:13px;padding:8px 3% 16px;border-radius:21px}
+  .vial-bottle b{position:relative;gap:1px}
+  .vial-bottle b .toy-icon{position:absolute;right:-2px;top:-10px;background:#d3ffed;border-radius:50%;padding:1px}
+  .vial-choice{flex-basis:22.5%}
+  .vial-choices:not(:has(:nth-child(3))) .vial-choice{flex-basis:35%}
+  .vial-choice small{font-size:13px}
+  .vial-choices{gap:12px 6px}
+}
+@container(max-width:340px){
+  .vial-tray h2{padding:4px 10px}
+  .vial-bottle b svg{width:13px;height:13px}
+  .vial-bottle b{font-size:16px;padding:2px}
+  .vial-slot .vial-op strong,.vial-choice .vial-op strong{font-size:18px}
+  .vial-op svg{width:18px}
+  .vial-choice small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .vial-splash>svg{animation:none}
+  .vial-lab button{transition:none}
+}

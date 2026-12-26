@@ -1,0 +1,184 @@
+body:has(.game-cafe){background:#fff2e3!important}
+body[data-world]:has(.game-cafe)::before{display:none!important}
+.cafe-shop {
+  container-type:inline-size;
+  max-width:850px;
+  margin:auto;
+  font:700 19px/1.2 var(--round);
+  color:#533247;
+}
+.cafe-counter {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;align-items:end;justify-content:center;
+  grid-template-columns:repeat(var(--cafe-seats),minmax(0,124px));
+  padding:38px 3% 14px;gap:2%;
+  border:5px solid white;border-radius:28px;
+  background:linear-gradient(#fbc56b 0 10%,#ffde9d 11%,#fff0c9 66%,#d48959 66%,#ffc28b 69%,#ffbf86 87%,#eb9264 88%,#ffb88c 90%);
+  box-shadow:0 5px 0 #edb689,0 12px 18px #ae50231a;
+}
+.cafe-counter::before {
+  content:"";position:absolute;inset:0 0 auto;z-index:-1;height:24px;
+  background:repeating-linear-gradient(90deg,#f57274 0 7.14%,#fffaf1 7.14% 14.28%);
+  mask:radial-gradient(ellipse at 50% 0,#000 0 69%,transparent 71%) 0 0 / 7.14% 100%;
+  filter:drop-shadow(0 3px #ae502320);
+}
+.cafe-counter::after {
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:radial-gradient(ellipse at 26% 42%,#fffd 2px,transparent 3px),
+    radial-gradient(ellipse at 60% 78%,#fff9 3px,transparent 4px);
+  background-size:78px 81px,100px 96px;
+}
+.cafe-guest,.cafe-chef {display:flex;flex-direction:column;align-items:center;min-width:0}
+.cafe-chef>svg,.cafe-friend svg,.cafe-shop svg.object-art,.cafe-option svg.object-art,
+.cafe-accessory svg {display:block;width:100%;height:auto;pointer-events:none;overflow:visible}
+.cafe-chef>svg {max-width:119px;transform-origin:center bottom;animation:cafe-wave 3.7s ease-in-out infinite}
+.cafe-chef b {
+  margin-top:-3px;position:relative;display:block;padding:5px 15%;
+  border:2px solid #fff;border-radius:15px;background:#ee5557;
+  font-size:clamp(11px,2.3cqi,17px);color:white;box-shadow:0 3px 0 #c36b44;
+}
+.cafe-friend {display:block;width:min(100%,92px);transform-origin:50% 88%;animation:cafe-wait 3.2s ease-in-out var(--cafe-delay) infinite}
+.cafe-order {
+  display:grid;place-items:center;position:relative;
+  width:min(89%,66px);aspect-ratio:1.14;background:white;
+  border:2px solid #edb678;border-radius:31%;padding:4%;
+  margin-bottom:10px;box-shadow:0 3px #f7cd8c;
+}
+.cafe-order::after {
+  content:"";position:absolute;left:42%;bottom:-12%;
+  width:18%;aspect-ratio:1;transform:rotate(45deg);border:solid #edb678;border-width:0 2px 2px 0;background:white;
+}
+.cafe-order .object-art {position:relative;z-index:1}
+.cafe-plate {
+  width:min(98%,81px);aspect-ratio:1.85;position:relative;display:grid;place-items:center;
+  margin-top:-2%;border:3px solid #e4f3ff;border-radius:50%;
+  background:#fff;box-shadow:inset 0 3px #d4e9f6,0 4px #9ba7bb,0 6px 5px #ad512d55;
+}
+.cafe-plate i {font:700 clamp(10px,2.2cqi,17px)/1 var(--round);color:#95614f}
+.cafe-plate b {
+  position:absolute;right:-6%;bottom:-6%;border-radius:50%;display:grid;place-items:center;
+  width:33%;aspect-ratio:1;font:800 clamp(11px,2.3cqi,18px)/1 system-ui;
+  background:#168767;color:white;box-shadow:0 0 0 2px #fff;
+}
+.cafe-review .cafe-plate b {color:#812a25;background:#ffc25d}
+.cafe-shop .cafe-plate .object-art {position:absolute;bottom:12%;width:67%;height:auto}
+.cafe-visiting .cafe-order {outline:3px solid #8963ed;outline-offset:2px}
+.cafe-visiting .cafe-plate .object-art {animation:cafe-serve .43s cubic-bezier(.22,.65,.36,1.06) both}
+.cafe-visiting.cafe-yum .cafe-friend {animation:cafe-hop .35s .27s ease-out both}
+.cafe-visiting.cafe-review .cafe-friend {animation:cafe-confused .35s .27s ease-out both}
+.cafe-review .cafe-order {border-color:#e27839;background:#fff1d4}
+.cafe-editor {
+  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+  gap:18px;margin-top:21px;
+}
+.cafe-rules,.cafe-pantry {
+  display:flex;align-items:center;flex-direction:column;justify-content:center;gap:12px;
+  border-radius:26px;padding:16px;background:white;box-shadow:0 5px 0 #efccaa;
+}
+.cafe-rules {background:#fffdf9}
+.cafe-rule {
+  display:flex;gap:8px;justify-content:space-between;align-items:center;width:100%;
+  border-radius:17px;background:#f0ebff;padding:7px 12px 7px 18px;color:#523e93;
+}
+.cafe-rule:last-of-type {background:#deeffc;color:#296087}
+.cafe-rule.cafe-reading {outline:3px solid #8963ed;background:#e4dbff}
+.cafe-if {display:flex;align-items:center;gap:9px;flex-wrap:wrap;flex:1}
+.cafe-accessory {display:grid;place-items:center;width:50px;height:40px}
+.cafe-rule .cafe-swap,.cafe-rule .cafe-op {
+  border:0;color:#583e20;font:700 15px/1.1 var(--round);
+  position:relative;display:grid;place-items:center;
+  padding:2px 6px;min-height:44px;min-width:54px;border-radius:13px;
+}
+.cafe-rule .cafe-swap {background:#ffdb68;box-shadow:0 3px 0 #d99825}
+.cafe-rule b.cafe-op {min-width:0;padding:0;color:#5a459d}
+.cafe-swap small {
+  position:absolute;right:-4px;top:-6px;
+  font:800 13px/1.16 system-ui;border:1px solid #fff;
+  border-radius:50%;width:18px;height:18px;color:white;background:#6d4bc6;
+}
+.cafe-arrow {font:900 29px/1 system-ui;color:inherit}
+.cafe-rule .cafe-slot {
+  width:64px;aspect-ratio:1.1;display:grid;place-items:center;
+  border-radius:15px;border:2px dashed #a791db;
+  color:#6957a2;background:white;padding:4px;
+  font:700 28px/1 var(--round);flex:none;
+}
+.cafe-rule .cafe-slot[aria-pressed=true] {border:2px solid #8556e4;box-shadow:0 0 0 3px #be9dff}
+.cafe-rule .cafe-slot.drop-ready {background:#fffad8}
+.cafe-rule .cafe-slot.drop-hover {outline-color:#17895e;transform:scale(1.07)}
+.cafe-rules p {font:650 14px/1.4 system-ui;margin:0;text-align:center;color:#715a70}
+.cafe-pantry {background:#fff8e7;border:3px solid white;gap:16px}
+.cafe-options {display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:100%}
+button.cafe-option {
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:4px;padding:7px 4px 6px;
+  border:2px solid #f3cd99;border-radius:17px;
+  color:#753f29;background:white;box-shadow:0 4px 0 #edb773;
+  flex:0 1 88px;min-width:0;max-width:calc((100% - 24px) / 3);
+  font:700 15px/1.1 var(--round);transition:transform .16s ease;
+}
+.cafe-options:has(:nth-child(4)) {max-width:212px}
+.cafe-options:has(:nth-child(4)) .cafe-option {max-width:calc((100% - 12px) / 2)}
+.cafe-option .object-art {max-width:61px}
+.cafe-option.grabbable::after {display:none}
+.cafe-shop button:disabled {opacity:1}
+@media(hover:hover) {
+  .cafe-shop button:not(:disabled):hover {transform:translateY(-3px)}
+}
+@media(min-width:761px) and (max-height:820px) {
+  .cafe-counter {padding:29px 3% 10px}
+  .cafe-counter::before {height:17px}
+  .cafe-chef>svg {max-width:101px}
+  .cafe-friend {max-width:74px}
+  .cafe-order {max-width:58px;padding:3px}
+  .cafe-plate {max-width:67px}
+  .cafe-rules,.cafe-pantry {padding:12px;gap:10px}
+  .cafe-rule {padding:5px 12px}
+  .cafe-rule .cafe-slot {width:56px}
+  .cafe-editor {margin-top:16px}
+  .cafe-option .object-art {max-width:51px}
+}
+@container(max-width:710px){
+  .cafe-editor {grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+  .cafe-counter {border-width:4px;border-radius:22px;padding:27px 2% 10px;gap:1.8%}
+  .cafe-counter::before {height:17px}
+  .cafe-chef>svg {max-width:100px}
+  .cafe-friend {max-width:80px}
+  .cafe-plate {border-width:2px;max-width:70px}
+  .cafe-order {max-width:57px}
+  .cafe-rules,.cafe-pantry {padding:12px;gap:10px;border-radius:19px}
+  .cafe-pantry {padding:9px 6px 12px}
+  .cafe-pantry>b {font-size:16px}
+  .cafe-options,.cafe-options:has(:nth-child(4)) {max-width:none;gap:9px}
+  .cafe-options .cafe-option,.cafe-options:has(:nth-child(4)) .cafe-option {flex-basis:82px;max-width:calc((100% - 27px) / 4);font-size:13px;padding:5px;border-radius:13px}
+  .cafe-option .object-art {max-width:50px}
+  .cafe-rule {padding:5px 9px 5px 11px;gap:5px;font-size:17px}
+  .cafe-rule .cafe-slot {width:57px}
+  .cafe-rules p {font-size:13px}
+  .cafe-if {gap:9px}
+}
+@container(max-width:410px){
+  .cafe-order {margin-bottom:7px}
+  .cafe-rule {padding:5px 6px;gap:4px;font-size:16px}
+  .cafe-rules {padding:9px}
+  .cafe-accessory {width:39px;height:34px}
+  .cafe-rule .cafe-swap,.cafe-rule .cafe-op {font-size:13px}
+  .cafe-rule .cafe-swap {min-width:44px;padding:2px 3px}
+  .cafe-if {gap:6px}
+  .cafe-rule .cafe-slot {width:49px;min-height:46px}
+  .cafe-arrow {font-size:21px}
+  .cafe-plate b {width:42%}
+}
+@keyframes cafe-serve {
+  from {transform:translate(var(--cafe-flight),-115%) rotate(-16deg) scale(.6);opacity:0}
+  27% {opacity:1}
+  76% {transform:translate(0,-20%) scale(1.07)}
+  to {transform:none}
+}
+@keyframes cafe-wave {0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@keyframes cafe-wait {0%,100%{transform:none}50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes cafe-hop {0%,100%{transform:none}50%{transform:translateY(-12%) rotate(7deg)}}
+@keyframes cafe-confused {50%,100%{transform:rotate(-10deg)}}
+@media(prefers-reduced-motion:reduce){
+  .cafe-shop *,.cafe-option {animation:none!important;transition:none!important}
+}

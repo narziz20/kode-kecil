@@ -1,6 +1,6 @@
-# Kode Kecil — 1.385 Petualangan Logika
+# Kode Kecil — 1.585 Petualangan Logika
 
-Permainan logika berbahasa Indonesia untuk anak usia 6 tahun ke atas bersama pendamping. Pilih satu dari **16 permainan** dan mulai dari level pertama. Setiap kemenangan membuka level berikutnya di permainan yang sama. Bimo bisa diajak tos, kartu bisa diseret atau diketuk, dan setiap misi punya petunjuk suara serta visual.
+Permainan logika berbahasa Indonesia untuk anak usia 6 tahun ke atas bersama pendamping. Pilih satu dari **20 permainan** dan mulai dari level pertama. Setiap kemenangan membuka level berikutnya di permainan yang sama. Bimo bisa diajak tos, kartu bisa diseret atau diketuk, dan setiap misi punya petunjuk suara serta visual.
 
 ## Langsung main
 
@@ -14,10 +14,14 @@ python3 -m http.server 4173 --directory dist
 
 Lalu buka http://localhost:4173. Progres berbasis alamat browser: versi file, localhost, dan hosting merupakan penyimpanan yang berbeda. Gunakan cadangan/impor progres untuk memindahkannya.
 
-## Enam belas permainan
+## Dua puluh permainan
 
 | Permainan | Tantangan |
 | --- | --- |
+| Pesta Gerak | Tiru tarian Momo dengan mengelompokkan gerakan dan mengatur jumlah pengulangan. |
+| Kafe Si Koki | Susun aturan untuk mengantar pesanan. Gabungkan syarat DAN, ATAU, dan perhatikan urutan aturan. |
+| Roket Kembar | Program dua roket yang terbang bersamaan. Atur kapan maju, melompat, dan menunggu agar keduanya tiba bersama. |
+| Lab Ramuan | Ubah isi botol untuk mengenal variabel. Tambah, kurangi, pindahkan, tukar atau gandakan jumlah tetes. |
 | Pasangan Rahasia | Ingat letak kartu; cocokkan gambar **dan** warna, 3 sampai 12 pasang. |
 | Rumah yang Cocok | Kelompokkan berdasarkan warna, jenis, kombinasi atribut, hingga aturan DAN/ATAU/BUKAN. |
 | Kereta Pola | Lengkapi pola AB, ABC, AAB, ABAC, hingga siklus gambar dan warna yang berbeda. |
@@ -39,9 +43,9 @@ Lalu buka http://localhost:4173. Progres berbasis alamat browser: versi file, lo
 
 ## Jenjang dan sesi
 
-Lima tingkat utama adalah Kenalan, Mencoba, Merancang, Menalar, dan Berkreasi. Sebab Akibat, Urutan Cerita, dan Detektif Kode masing-masing memiliki 15 level. Tiga belas permainan lain masing-masing memiliki 100 level utama, dengan 20 level per tingkat.
+Lima tingkat utama adalah Kenalan, Mencoba, Merancang, Menalar, dan Berkreasi. Sebab Akibat, Urutan Cerita, dan Detektif Kode masing-masing memiliki 15 level. Pesta Gerak, Kafe Si Koki, Roket Kembar, dan Lab Ramuan masing-masing memiliki 50 level, dengan 10 level per tingkat. Tiga belas permainan lain masing-masing memiliki 100 level utama, dengan 20 level per tingkat.
 
-**Tantangan Jagoan** menambahkan level 101–110 untuk empat permainan. Jelajah Bimo punya rute bercabang, Kereta Pola memakai rangkaian lebih panjang, Kebun Logika menyisakan lebih sedikit petunjuk, dan Pasangan Rahasia mencapai 12 pasang kartu. Totalnya 1.385 misi. ID 0–1144 tetap terhubung ke misi lama.
+**Tantangan Jagoan** menambahkan level 101–110 untuk empat permainan. Jelajah Bimo punya rute bercabang, Kereta Pola memakai rangkaian lebih panjang, Kebun Logika menyisakan lebih sedikit petunjuk, dan Pasangan Rahasia mencapai 12 pasang kartu. Totalnya 1.585 misi. ID 0–1384 tetap terhubung ke misi lama.
 
 Untuk sesi singkat, coba 5 menit bermain dengan benda nyata, 10 menit bermain bersama Bimo, dan 5 menit bercerita. Sesuaikan dengan anak. Tidak ada batas waktu atau penalti untuk jawaban yang belum tepat.
 
@@ -53,12 +57,13 @@ Progres game baru memakai kunci `kode-kecil-v3` di localStorage. Menu orang tua 
 
 Tombol besar, petunjuk singkat, tanda bentuk pada warna, dan dukungan pengurangan gerakan. Suara petunjuk menggunakan Web Speech API jika tersedia; irama memakai Web Audio. Seluruh game baru dapat berjalan offline tanpa suara dan tanpa font/aset eksternal. Ilustrasi permainan, ikon petunjuk, dan latar memakai SVG lokal. Font Fredoka disertakan bersama lisensi SIL Open Font License di `dist/fredoka-license.txt`.
 
-40 misi lama dan progresnya tetap tersedia melalui `classic/index.html` dari menu orang tua. File satu-berkas yang dipindahkan sendiri tetap menjalankan 1.385 misi, tetapi tautan versi lama memerlukan folder `classic` dari ZIP.
+40 misi lama dan progresnya tetap tersedia melalui `classic/index.html` dari menu orang tua. File satu-berkas yang dipindahkan sendiri tetap menjalankan 1.585 misi, tetapi tautan versi lama memerlukan folder `classic` dari ZIP.
 
 ## Struktur sumber dan pemeriksaan
 
 - `dist/engine.js`, `dist/lessons.js` dan `dist/pixel.js` mengatur 1.145 misi awal.
 - `dist/flow.js`, `dist/lights.js` dan `dist/advanced.js` menambahkan 240 misi berikutnya.
+- `dist/coding.js` menghubungkan 200 misi di `dance.js`, `cafe.js`, `rocket.js` dan `potion.js` dengan jalur level dan pemutar animasi.
 - `dist/art.js` dan `dist/pictures.js` menyediakan maskot, ikon, 80 objek tema, dan ilustrasi aktivitas dari modul SVG lokal.
 - `dist/journey.js` mengatur kategori Logika, Koding, Kreasi dan Favorit. Favorit tersimpan di browser dengan kunci `kode-kecil-favorites`.
 - `dist/app.js`, `dist/interactions.js` dan `dist/playful.js` mengatur permainan, bantuan, suara dan progres.
@@ -129,7 +134,7 @@ Bilah atas menampilkan Bimo, total bintang, tombol suara, dan menu pendamping. S
 
 ## Variasi tantangan dan UI seluruh permainan
 
-Keenam belas permainan memakai area bermain ringkas, kartu besar, panel putih, tombol timbul, dan bantuan terlipat. Petunjuk detektif serta urutan mesin memakai simbol visual.
+Kedua puluh permainan memakai area bermain ringkas, kartu besar, panel putih, tombol timbul, dan bantuan terlipat. Petunjuk detektif serta urutan mesin memakai simbol visual.
 
 Generator memeriksa isi tantangan tanpa memakai ID, nama tema, atau label tingkat sebagai pembeda. Kandidat yang identik dibuat ulang dengan seed deterministik; level tetap sama saat dimainkan ulang. Irama awal memakai tiga bunyi dari empat instrumen, dan posisi awal rute dapat bervariasi. Cerita baru mencakup 30 cerita berbeda, sedangkan Sebab Akibat memakai 15 situasi dengan rangkaian soal bertambah. Nomor misi serta bintang lama tetap dipertahankan; beberapa isi level yang sebelumnya duplikat diperbarui. `node test-variety.cjs` memeriksa keunikan 1.045 tantangan, solusi, kestabilan saat membuka level dalam urutan berbeda, serta isolasi cache.
 

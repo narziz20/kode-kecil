@@ -2,7 +2,7 @@
 :root{--plum:#312958;--violet:#6948db;--round:Fredoka,ui-rounded,system-ui,sans-serif;--page-width:1180px}
 body:not([data-world]){background:#f8f7ff!important}
 body[data-world]{background:var(--paper)!important}
-body[data-world]:not(:has(.game-flow,.game-lights,.game-pixel,.game-packing,.game-factory,.game-route))::before{
+body[data-world]:not(:has(.game-dance,.game-cafe,.game-rocket,.game-potion,.game-flow,.game-lights,.game-pixel,.game-packing,.game-factory,.game-route))::before{
   display:block!important;background-size:100% 100%,cover;background-position:center,center bottom;
   opacity:.21;height:min(45vh,390px);top:auto;bottom:0;
 }
@@ -257,6 +257,12 @@ body:has(.game-packing) .simple-game-header{color:var(--plum)}
   .simple-game-header h1{font-size:18px}
 }
 @media(max-width:380px){
+  body:has(.game-dance,.game-cafe,.game-rocket,.game-potion) .game-actions{
+    display:grid;grid-template-columns:1.18fr 1fr .87fr;gap:6px;max-width:340px
+  }
+  body:has(.game-dance,.game-cafe,.game-rocket,.game-potion) .game-actions button:not([hidden]){
+    padding:9px 3px;font-size:14px;letter-spacing:0;gap:3px
+  }
   .play-bar #brand span{max-width:48px;line-height:.9;font-size:19px}
   .toy-caption strong{font-size:15px}
   .shelf-tabs button{font-size:12px}
